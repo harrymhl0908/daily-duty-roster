@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-HK"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3rCZvY8kczfx9ZhXcFGB0qz+2AwaGm13dg53HBHoLlc='; style-src 'unsafe-inline'; connect-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Daily Duty 模擬試玩版</title><style>
+<html lang="zh-HK"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mLTN1Oo6vnL6S3Yrr2pzpcmZtpLC3b02wLLI4HPZVj0='; style-src 'unsafe-inline'; connect-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Daily Duty 模擬試玩版</title><style>
 /* Daily Duty · 同一套顏色、字級和觸控尺寸供四頁使用。 */
 :root{
  color-scheme:light; font:16px/1.38 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang HK",sans-serif;
@@ -47,15 +47,6 @@ p{font-size:15px;color:var(--muted);margin:8px 0}
 #notice-open{justify-self:end}
 #notice-open>span:first-child:after{content:' ›'}
 #today-jump span,#notice-open>span:first-child{background:#e5efff;border-radius:20px;padding:6px 9px}
-@media(max-height:730px) and (min-width:375px){
- .header-bar:has(#today-jump[hidden]):has(#dock-status:not([data-state=error])){display:flex;gap:6px;padding-inline:6px}
- .header-bar:has(#today-jump[hidden]) #date-title{font-feature-settings:'halt'}
- #notice-open>span:first-child:after{content:none}
- .header-bar:has(#today-jump[hidden]) #dock-status{flex:none}
- .header-bar:has(#today-jump[hidden]) #setup-open{font-size:16px;letter-spacing:-.3px}
- .header-bar:has(#today-jump[hidden]):has(#dock-status:not([data-state=error])) #utility-open{order:1;font-size:15px}
- #notice-open>span:first-child{padding:6px 5px;font-size:14px;font-feature-settings:'halt'}
-}
 .week-strip{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr)) 44px;align-items:center;height:54px;background:#fff;margin:0 -10px;padding:0 5px;border-bottom:1px solid var(--line)}
 .week-strip button{display:grid;justify-items:center;align-content:center;height:100%;position:relative;font-variant-numeric:tabular-nums}
 .week-strip [data-date]{color:var(--ink);padding-bottom:0}
@@ -292,13 +283,93 @@ body:has(.tab-page[open]){overflow:hidden}
 #share-state:empty{display:none}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--glass:white;--line:#bdc3ce}}
 @media print{.sharebar,.page-nav,#editor-dock,#missing-strip,.week-strip{display:none!important}.overview thead th{position:static}}
+/* 手機總覽 */
+:root{--accent-fill:#007aff;--accent-text:#0a66c2;--accent:var(--accent-fill);--blue:var(--accent-text);--glass:rgba(249,249,251,.82);--line:rgba(60,60,67,.18);--shadow:none;--tabs:calc(66px + var(--safe));font-size:17px;line-height:1.35}
+body,dialog,.rail{overscroll-behavior:contain}
+input,textarea,select{font-size:max(16px,1em)}
+button,.button{transition:transform .1s,filter .1s}
+button:active:not(:disabled),.button:active{transform:scale(.97);filter:brightness(.94)}
+.sharebar,#editor-dock,dialog,.dialog-top,.wk-head,.wk-actions,.preview-footer,#calendar-footer,#missing-strip{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-width:.5px}
+dialog::backdrop{background:rgba(0,0,0,.25)}
+.wk-head,.dialog-top{min-height:56px}
+.wk-head h2,.dialog-top h2{font-size:20px}
+.primary,#calendar-parse,#tab-share{background:#0071e3}
+.roster-actions{height:66px}
+#tab-share{border-radius:14px;height:52px;font-size:17px}
+.header-bar{grid-template-columns:minmax(0,1fr) auto 44px;grid-template-rows:44px 44px;background:var(--paper)}
+#setup-open{font-size:22px;font-weight:700}
+#utility-open{width:44px;height:44px}
+#date-title .today-tag{display:inline-block;vertical-align:middle;font-size:13px;background:#dcecff;color:var(--blue);border-radius:6px;padding:3px 6px;margin-right:6px}
+#dock-status{grid-column:1;grid-row:2;font-size:15px;font-weight:400;cursor:default}
+#dock-status .saved-label{font-size:13px}
+#dock-status[data-state=saved],#editor-status[data-state=saved]{color:#1f7a3a}
+#dock-status[data-state=error]{color:#d70015;cursor:pointer}
+#load-warning{background:#fff;color:#d70015;border:1px solid;width:100%}
+#notice-open{grid-column:1/-1;grid-row:2;max-width:calc(100% - 115px);font-size:15px}
+#notice-open>span:first-child{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:rgba(0,122,255,.12);color:var(--blue);border-radius:18px;height:36px;line-height:36px;padding:0 12px}
+.week-strip{height:60px;padding:0}
+.week-strip b,.week-strip [aria-current] b{width:36px;line-height:36px;font-weight:600}
+.week-strip small{font-size:13px}
+.required-row{flex-wrap:wrap;gap:0 6px}
+#missing-duties{flex:1 1 max-content}
+#missing-duties button:before,#editor-dock #quick-add [data-missing=true]:before,#preview-warning[data-coverage=pending],#weekend-banner[data-missing=true] #weekend-status{background:#fff4e0;border:1px solid #ffcc80;color:#8a4b00;border-radius:10px}
+#missing-strip #missing-count,#missing-duties button,#editor-dock #quick-add [data-missing=true]{color:#8a4b00;font-weight:600}
+#missing-strip .required-row[data-complete=true] #missing-count{color:#1f7a3a;background:none}
+#preview-warning[data-coverage=pending]{padding:10px;font-weight:600}
+table{border-radius:14px}
+#rows tr>*{border-top:.5px solid var(--line);vertical-align:top;height:56px}
+#rows .name-cell{font-size:17px;padding-top:16px}
+.name-cell:before{top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--group,#30b0c7)}
+.overview #rows td{padding:5.5px 3px}
+#rows .duty-cell{min-height:44px;background:#f4f5f8;color:#151a24;font-size:17px;font-weight:500;line-height:1.35;padding:8px 10px}
+#rows .cell-text{background:none;padding:0;border:0;line-height:1.35;border-radius:0}
+#rows [data-filled=false] .duty-cell[data-state=""]{padding:8px 10px;background:transparent;border:1.5px dashed #aeaeb2}
+#rows [data-filled=false] .cell-text{color:var(--blue);font-size:15px;font-weight:600}
+#rows [data-leave=true] .duty-cell{background:repeating-linear-gradient(135deg,#f2f2f7 0 6px,#e9e9ee 6px 12px);color:#8e8e93}
+#rows [data-leave=true] .cell-text{color:inherit}
+#rows [data-leave=true] .mixed-leave{color:#c81e1e}
+#rows .duty-cell:is([data-kind=day],[data-kind=off]),#weekend-post{background:#efe9ff;color:#5b3fd1;border-radius:6px}
+#rows :is([data-kind=day],[data-kind=off]) .cell-text,#weekend-post{font-size:13px;font-weight:600;color:#5b3fd1}
+#rows td .duty-cell[aria-pressed=true]{outline:2.5px solid var(--accent-fill);outline-offset:-2px;background:#f0f7ff;box-shadow:none}
+#editor-dock{border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.10);padding-top:7px;max-height:calc(100dvh - var(--keyboard,0px) - 10px)}
+#editor-dock:before{content:"";display:block;margin:0 auto 3px;width:36px;height:5px;border-radius:3px;background:#c7c7cc}
+#editor-title{font-size:20px;font-weight:700}
+#editor-status{font-size:13px}
+.editor-actions{gap:16px}
+#editor-clear{color:#d70015}
+#editor-next,#manual-toggle{background:transparent;font-size:15px;padding:0 4px}
+#editor-dock #quick-add{gap:8px;max-height:160px;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+#editor-dock #quick-add button{min-height:48px;font-size:15px}
+#quick-add small{display:inline-block;margin-left:4px;border-radius:5px;padding:1px 4px;background:#ffdb9f;color:#703800}
+#quick-add .added-duty{display:grid;place-items:center;background:#eceef3;color:#6b7380;min-height:48px;text-align:center;font-size:15px;font-weight:600;border-radius:12px;padding:4px}
+#manual-toggle{justify-self:start}
+#manual-toggle:after{content:' ▸'}
+#manual-toggle[aria-expanded=true]:after{content:' ▾'}
+#edit-toast{display:flex;align-items:center;gap:6px;font-size:15px;padding:0 8px 0 12px;background:#202631;color:white;border-radius:12px}
+#edit-toast span{flex:1}
+#edit-toast button{background:none;color:#b7ddff;min-width:44px;padding:0}
+body>#edit-toast{position:fixed;bottom:calc(var(--tabs) + 6px);left:12px;right:12px;margin:auto;max-width:580px;z-index:11}
+@media(prefers-reduced-motion:no-preference){#editor-dock>.editor-content{animation:rise 300ms cubic-bezier(.32,.72,0,1)}}
+@media(prefers-reduced-motion:reduce){button,.button{transition:none}button:active:not(:disabled),.button:active{transform:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--glass:white;--line:#bdc3ce}}
+@media(max-height:730px){
+ .header-bar{grid-template-rows:44px 36px}
+ .week-strip{height:54px}
+ #missing-duties{flex:1 1 0}
+ .overview #rows tr>*{height:44px;border-top:0;background:linear-gradient(var(--line),var(--line)) top/100% .5px no-repeat}
+ .overview #rows td{padding:0 3px}
+ .overview #rows .name-cell{padding-top:10px}
+ .overview thead th{height:22px}
+ #editor-dock{max-height:min(48dvh,calc(100dvh - var(--keyboard,0px) - 10px))}
+ #editor-dock #quick-add{max-height:104px}
+}
 </style></head><body><main>
 <header>
  <h1 id="duty-title" class="sr-only">Daily Duty</h1>
  <div class="header-bar">
   <button id="setup-open" type="button" aria-haspopup="dialog" aria-controls="setup-dialog"><span id="date-title">今日排班</span> ▾</button>
   <button id="today-jump" type="button" hidden><span>返今日</span></button>
-  <button id="utility-open" type="button" aria-haspopup="dialog" aria-controls="utility-dialog">工具 ▾</button>
+  <button id="utility-open" type="button" aria-haspopup="dialog" aria-controls="utility-dialog">工具</button>
   <button id="dock-status" type="button" data-state="busy">連接中…</button>
   <button id="notice-open" type="button" aria-haspopup="dialog" aria-controls="setup-dialog"><span>Call／請假</span><span id="call-summary" class="sr-only"></span></button>
  </div>
@@ -328,7 +399,7 @@ body:has(.tab-page[open]){overflow:hidden}
  <div id="assignment-mode" hidden><strong id="assign-label"></strong><button id="cancel-assign" type="button">取消</button></div>
 </div>
 <table><caption id="table-caption">值班表</caption><colgroup><col style="width:26%"><col style="width:14%"><col style="width:60%"></colgroup><thead><tr><th scope="col">姓名</th><th scope="col">AM/<wbr>PM</th><th scope="col">Duty</th></tr></thead><tbody id="rows"></tbody></table></div>
-<nav class="page-nav" aria-label="名單分頁"><button id="page-prev" type="button">‹ 上一頁</button><span id="page-count" aria-live="polite">1 / 1</span><button id="page-next" type="button">下一頁 ›</button><button id="undo" type="button" disabled aria-label="復原上一步">復原</button></nav>
+<nav class="page-nav" aria-label="名單分頁"><button id="page-prev" type="button">‹ 上一頁</button><span id="page-count" aria-live="polite">1 / 1</span><button id="page-next" type="button">下一頁 ›</button><button id="undo" type="button" disabled aria-label="復原">復原</button></nav>
 <span id="completion" class="sr-only">已填 0 / 20 格</span>
 
 </section>
@@ -337,52 +408,53 @@ body:has(.tab-page[open]){overflow:hidden}
 
 <dialog id="cell-dialog"><div class="dialog-top"><h2 id="cell-title">編輯工作</h2><button id="cell-close" type="button">完成</button></div><textarea id="cell-editor" maxlength="2000" aria-label="完整工作內容"></textarea><p>修改會自動儲存。</p></dialog>
 <dialog id="coverage-dialog"><div class="dialog-top"><h2>每日工作核對</h2><button id="coverage-close" type="button">返回安排</button></div><p id="coverage-dialog-date"></p><ul id="duty-checklist"></ul></dialog>
-<dialog id="setup-dialog"><div class="dialog-top"><h2>日期及 Call 安排</h2><button id="setup-close" type="button">完成</button></div><label for="date">日期</label><div class="date-row"><input type="date" id="date"><button id="today" type="button">今天</button></div><p id="full-date" class="full-date"></p>
-<label id="template-label" for="day-template">當日工作模板</label><select id="day-template" aria-describedby="template-help"></select><p id="template-help" style="font-size:15px">星期五請選 GA／no GA；只核對所選模板，不改動已有安排。</p><button type="button" id="calendar-open" class="wide">批量匯入當值／假期</button><button type="button" id="weekend-open" class="wide">本月週末排班</button><details class="history"><summary>已儲存日期</summary><label for="history" class="sr-only">選擇已儲存日期</label><select id="history"><option value="">正在載入舊表…</option></select></details>
-<section id="daily-notice" aria-labelledby="notice-title-heading"><h2 id="notice-title-heading">Call／請假</h2><dl><dt id="notice-weekend-label" hidden>Weekend AM</dt><dd id="notice-weekend" hidden></dd><dt>Day call</dt><dd id="notice-day"></dd><dt>Overnight call</dt><dd id="notice-overnight"></dd><dt>On leave</dt><dd id="notice-leave"></dd><dt>OPD 病人人次</dt><dd id="notice-opd"></dd></dl><details><summary>查看 OPD 詳情</summary><ul id="notice-opd-details"></ul><p class="call-note">OPD 人數填在工作欄，例如「OPD 28」；只填 OPD 會保留為人數未填。</p></details><p id="notice-state"></p></section>
+<dialog id="setup-dialog"><div class="dialog-top"><h2>今日 Call 及請假</h2><button id="setup-close" type="button">完成</button></div><label for="date">日期</label><div class="date-row"><input type="date" id="date"><button id="today" type="button">今日</button></div><p id="full-date" class="full-date"></p>
+<label id="template-label" for="day-template">當日工作模板</label><select id="day-template" aria-describedby="template-help"></select><p id="template-help" style="font-size:15px">星期五選 GA 或 no GA。原有安排會保留。</p><button type="button" id="calendar-open" class="wide">匯入當值及假期</button><button type="button" id="weekend-open" class="wide">本月週末排班</button><details class="history"><summary>已儲存日期</summary><label for="history" class="sr-only">選擇已儲存日期</label><select id="history"><option value="">正在載入舊表…</option></select></details>
+<section id="daily-notice" aria-labelledby="notice-title-heading"><h2 id="notice-title-heading">Call／請假</h2><dl><dt id="notice-weekend-label" hidden>Weekend AM</dt><dd id="notice-weekend" hidden></dd><dt>Day call</dt><dd id="notice-day"></dd><dt>Overnight call</dt><dd id="notice-overnight"></dd><dt>On leave</dt><dd id="notice-leave"></dd><dt>OPD 病人人次</dt><dd id="notice-opd"></dd></dl><details><summary>查看 OPD 詳情</summary><ul id="notice-opd-details"></ul><p class="call-note">在工作欄填「OPD 28」代表 28 人。</p></details><p id="notice-state"></p></section>
 <section class="call-panel" aria-labelledby="call-heading"><h2 id="call-heading">Call 安排</h2><div id="week-call-controls"><label id="week-call-label" for="week-call">本週 Day call</label><select id="week-call"><option value="">本週沒有 Day call</option></select><p id="week-call-status" role="status" aria-live="polite">星期一至五全日；取消後還原原有安排。</p><div id="week-call-actions" hidden><button id="week-call-retry" type="button">再試儲存</button><button id="week-call-recover" type="button">核對最新設定</button></div></div>
-<div class="overnight-row"><label for="overnight-call">Overnight call</label><select id="overnight-call" aria-describedby="overnight-help"><option value="">＋ 加入同事</option></select></div><div id="overnight-people"></div><p class="call-note" id="overnight-help">可選多人；不改當日工作，翌日 PM 自動 Post call off。</p>
+<div class="overnight-row"><label for="overnight-call">Overnight call</label><select id="overnight-call" aria-describedby="overnight-help"><option value="">＋ 加入同事</option></select></div><div id="overnight-people"></div><p class="call-note" id="overnight-help">可選多人。當日工作不變，翌日下午自動排 Post call off。</p>
 <label for="leave-slot">請假時段</label><select id="leave-slot"></select>
 <button class="wide" id="leave-change" type="button">加入請假</button>
-</section><label for="page-size">每頁顯示</label><select id="page-size"><option value="overview">全員總覽</option><option value="2">2 位同事</option><option value="1">1 位同事</option><option value="all">全員（需要上下捲動）</option></select></dialog>
+</section><label for="page-size">每頁顯示</label><select id="page-size"><option value="overview">全員總覽</option><option value="2">2 位同事</option><option value="1">1 位同事</option><option value="all">全部人</option></select></dialog>
 <dialog id="utility-dialog" aria-labelledby="utility-title"><div class="dialog-top"><h2 id="utility-title">工具</h2><button id="utility-close" type="button">返回</button></div>
 <div class="quick-tools">
  <button id="weekend-quick" type="button" disabled>本月週末排班</button>
- <button id="calendar-quick" type="button" disabled>批量匯入當值／假期</button>
+ <button id="calendar-quick" type="button" disabled>匯入當值及假期</button>
  <button id="people-quick" type="button" disabled>管理醫生名單</button>
  <button id="layout-mode" type="button" aria-pressed="false">大字排班模式</button>
  <details id="quick-guide"><summary>30 秒上手</summary><div class="guide-body">
-<ol><li>點日期選擇日子。星期五先選 GA 或 no GA。</li>
-<li>點「Call／請假」改本週 Day call、當晚 Overnight call 或半日假。每位 Overnight call 醫生翌日下午會自動顯示 Post call off。</li>
+<ol><li>按日期揀日子。星期五先選 GA 或 no GA。</li>
+<li>點「Call／請假」改本週 Day call、當晚 Overnight call 或半日假。翌日下午自動排 Post call off。</li>
 <li>點醫生的上午或下午格加工作。也可先按「派」再選人，已有的工作會保留。</li>
-<li>「上午未填」和「下午未填」用來找空格。「必派欠」只計仍欠人手的工作。同一人早午做同一項工作，只計一人。</li>
-<li>確認已自動儲存後，按「預覽及發送排班表」，再按分享並選 Signal。</li></ol>
+<li>「上午未填」和「下午未填」用來找空格。橙色項目仍欠人手。同一人早午做同一項工作，只計一人。</li>
+<li>見到「已自動儲存」後，按「預覽及分享」，再揀 Signal。</li></ol>
 <p><strong>改成員</strong>：按「管理醫生名單」新增、暫停／恢復或移除，再按「儲存名單」。只影響尚未儲存的新日期；舊表不變。暫停不設到期日，要手動恢復。只請假一天，請在當天選「On leave」。</p>
-<p>pm WR 可重複分派；On leave、Post call off、If ERCP 不計入必需名額。工作核對不會判斷同事能否同時兼任。離開前請確認儲存成功；未儲存時強制關閉可能遺失修改。</p>
+<p>pm WR 可重複分派。On leave、Post call off、If ERCP 不計入必派工作。兼任安排請自行核對。</p>
 </div></details></div>
 </dialog>
 </main>
 <section id="editor-dock" aria-labelledby="editor-title" hidden>
- <div class="editor-content"><div class="editor-head"><h2 id="editor-title"></h2><span id="editor-status" role="status"></span><button type="button" id="editor-done">收起</button></div>
+ <div class="editor-content"><div class="editor-head"><h2 id="editor-title"></h2><span id="editor-status" role="status"></span><button type="button" id="editor-done">完成</button></div>
  <div class="segments" id="editor-period" role="group" aria-label="編輯時段">
   <button type="button" data-slot="0">上午 AM</button><button type="button" data-slot="1">下午 PM</button>
  </div>
  <div id="current-duties" class="rail" aria-label="已安排工作"></div>
- <label for="editor-input">直接修改文字</label>
- <textarea id="editor-input" rows="1" maxlength="2000" placeholder="每行一項工作"></textarea>
- <div class="editor-actions"><button id="editor-clear" type="button">清空此格</button><button id="editor-undo" type="button">復原上一步</button></div>
+ <div class="editor-actions"><button id="editor-clear" type="button">清空</button><button id="editor-next" type="button">下一格未填 ›</button><button id="editor-undo" type="button">復原</button></div>
  <div id="quick-add" class="rail" role="group" aria-label="加入工作"></div>
+ <button type="button" id="manual-toggle" aria-controls="editor-input" aria-expanded="true">✎ 手動輸入</button>
+ <textarea id="editor-input" aria-label="手動輸入" rows="1" maxlength="2000" placeholder="每行一項工作"></textarea>
 </div>
 </section>
 <div class="sharebar"><div class="roster-actions">
  <button type="button" id="bar-undo" hidden>復原</button>
- <button type="button" class="primary" id="tab-share" disabled>預覽及發送排班表</button>
+ <button type="button" class="primary" id="tab-share" disabled>預覽及分享</button>
 </div></div>
 <button id="coverage-jump" type="button" hidden disabled>核對工作</button>
+<div id="edit-toast" hidden><span role="status"></span><button type="button" id="toast-undo">復原</button></div>
 <dialog id="confirm" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-text"></p><div class="dialog-actions"><button id="confirm-cancel" type="button">取消</button><button id="confirm-ok" type="button" class="primary">繼續</button></div></dialog>
 
 <dialog class="tab-page" id="calendar-import-dialog" aria-labelledby="calendar-title">
- <div class="wk-head"><h2 id="calendar-title">批量匯入當值／假期</h2><button type="button" id="calendar-close">返回</button></div>
+ <div class="wk-head"><h2 id="calendar-title">匯入當值及假期</h2><button type="button" id="calendar-close">返回</button></div>
  <div class="wk-scroll" id="calendar-scroll">
   <div class="segments" role="group" aria-label="匯入方式">
    <button type="button" data-source="text" aria-pressed="true">貼上文字</button>
@@ -390,7 +462,7 @@ body:has(.tab-page[open]){overflow:hidden}
    <button type="button" data-source="images" aria-pressed="false">相片核對</button>
   </div>
   <details open id="calendar-input">
-   <summary>查看／修改貼上原文</summary>
+   <summary>查看／修改原文</summary>
    <div class="cal-files">
     <label>上載 .ics 日曆檔<input id="calendar-ics" type="file" accept=".ics,text/calendar"></label>
     <label>上載 TimeTree 截圖<input id="calendar-images" type="file" accept="image/*" multiple></label>
@@ -412,21 +484,21 @@ body:has(.tab-page[open]){overflow:hidden}
  <div class="wk-scroll">
   <div class="wk-month"><label for="weekend-month">月份</label><input type="month" id="weekend-month" required><button id="weekend-refresh" type="button" hidden>重新載入</button></div>
   <div id="weekend-score" role="table" aria-label="累計輪值次數"></div>
-  <div id="weekend-count"></div><button type="button" id="weekend-unlock" class="wide" hidden>修改已過週末</button><div id="weekend-list"></div>
+  <div id="weekend-count"></div><button type="button" id="weekend-unlock" class="wide" hidden>修改過往週末</button><div id="weekend-list"></div>
  </div>
  <div id="weekend-message" role="status" aria-live="polite"></div>
- <div class="wk-actions"><button type="button" id="weekend-suggest">自動試排未固定週末</button><button type="button" id="weekend-apply" class="primary">儲存本月排班</button></div>
+ <div class="wk-actions"><button type="button" id="weekend-suggest">試排未定週末</button><button type="button" id="weekend-apply" class="primary">儲存本月排班</button></div>
 </dialog>
 <dialog id="people-dialog"  aria-labelledby="people-title"><h2 id="people-title">管理醫生名單</h2><p>名單只用於未儲存的新日期，舊表不變。暫停後可隨時恢復；底色套用至各日期。</p><div class="member-add"><label for="people-name">新增姓名</label><input id="people-name" maxlength="40" autocomplete="off" placeholder="輸入新同事姓名"><button id="people-add" type="button" class="wide">新增</button></div><p id="people-count" role="status"></p><ul id="people-list"></ul><p id="people-state" role="status" aria-live="polite"></p><div class="dialog-actions"><button id="people-save" class="primary" type="button">儲存名單</button><button id="people-recover" type="button" hidden>核對雲端並返回修改</button><button id="people-reload" type="button" hidden>載入最新名單</button><button id="people-close" type="button">取消</button></div></dialog>
-<dialog class="tab-page" id="preview" aria-labelledby="preview-title"><div class="wk-head"><h2 id="preview-title">預覽及發送排班表</h2><button id="preview-close" type="button">返回修改</button></div>
+<dialog class="tab-page" id="preview" aria-labelledby="preview-title"><div class="wk-head"><h2 id="preview-title">預覽及分享</h2><button id="preview-close" type="button">返回修改</button></div>
 <div class="wk-scroll"><p id="preview-date"></p>
 
 <p id="preview-warning"></p><button id="preview-check" type="button" class="secondary" hidden>返回核對尚欠工作</button><div id="image-pages" hidden><button id="image-prev" type="button">上一張</button><span id="image-count"></span><button id="image-next" type="button">下一張</button></div><img id="image" alt="值班表圖片預覽">
 </div><div class="preview-footer">
  <button id="share-all" class="primary wide" type="button" hidden></button>
- <button id="share" class="primary wide" type="button">分享值班表</button>
- <p class="signal-hint">在分享選單選 Signal</p>
- <div id="photo-help"><div class="image-actions"><button id="copy-image" type="button">複製圖片（貼去 Signal）</button><a id="download" class="button" download>下載圖片</a></div><p id="photo-tip" hidden>也可長按圖片複製或儲存。</p></div>
+ <button id="share" class="primary wide" type="button">分享到 Signal</button>
+ <p class="signal-hint">在選單揀 Signal</p>
+ <div id="photo-help"><div class="image-actions"><button id="copy-image" type="button">複製圖片（貼去 Signal）</button><a id="download" class="button" download>下載圖片</a></div><p id="photo-tip" hidden>長按圖片即可複製或儲存。</p></div>
  <p id="share-state" role="status"></p>
 </div></dialog>
 <script>
@@ -1741,10 +1813,13 @@ function updateNotice(){
  summary.classList.toggle('calendar-summary',imported);
  $('notice-open').setAttribute('aria-label','Call／請假，Day call '+n.day.length+'，Overnight call '+n.overnight.length+'，On leave '+n.leave.length);
  if($('setup-dialog').open)updateLeaveChoices();
+ const callers=[...new Set([...n.day.map(x=>x.replace(/ (全日|AM|PM)$/,'')),...n.overnight])];
+ const call=callers.length?'Call：'+callers[0]+(callers.length>1?' +'+(callers.length-1):''):'';
+ $('notice-open').firstElementChild.textContent=[call,n.leave.length?'請假 '+n.leave.length+' 人':''].filter(Boolean).join(' · ')||'Call／請假';
  summary.textContent=lines.join(imported?'\n':' · ');
  for(const [id,text] of [['notice-day',n.day.join('、')||'未列'],['notice-overnight',n.overnight.join('、')||'未列'],['notice-leave',n.leave.join('、')||'未列'],['notice-opd',opdSummary(n)]])$(id).textContent=text;
  $('notice-opd-details').replaceChildren();n.opd.forEach(x=>{const li=document.createElement('li');li.textContent=x.name+' '+x.period+'：'+(x.count===null?'人數未填':x.count+' 人次');$('notice-opd-details').append(li);});
- $('notice-state').textContent=S.phase==='loading'?'正在載入…':S.phase==='error'||S.phase==='conflict'?'儲存／版本尚待確認':S.dirty||S.phase==='saving'?'包含尚未確認儲存的修改':'按目前工作表整理；OPD 按 AM／PM 節數合計人次。';
+ $('notice-state').textContent=S.phase==='loading'?'正在載入…':S.phase==='error'||S.phase==='conflict'?'儲存／版本尚待確認':S.dirty||S.phase==='saving'?'有修改待儲存':'OPD 人次包括上午及下午。';
 }
 function setupTemplate(){
  const day=new Date(S.date+'T12:00:00Z').getUTCDay();
@@ -1951,6 +2026,7 @@ function positionEditor(){
 window.visualViewport?.addEventListener('resize',positionEditor);
 window.visualViewport?.addEventListener('scroll',positionEditor);
 function closeEditor(){
+ dismissToast();
  editTarget=null;typingSnapshot=null;editorSignature=null;$('editor-dock').hidden=true;document.body.classList.remove('editing');
 }
 function exitOverviewAction(){
@@ -1958,14 +2034,14 @@ function exitOverviewAction(){
 }
 function openCell(field,i,j){
  if(!canEdit()||lockedField(field))return;
- say('');
+ dismissToast();say('');
  if(assigning){
   if(availability(field,i,j)==='unavailable')return;
   const label=assigning;assigning=null;
   selectDuty(field,{value:'duty:'+label});return;
  }
  editTarget=field;typingSnapshot=undoSnapshot();
- $('editor-title').textContent=NAMES[i]+' · '+monthDay(S.date);
+ $('editor-title').textContent=NAMES[i]+' · '+(j?'下午':'上午');
  for(const b of $('editor-period').children){
   const slot=Number(b.dataset.slot),target=fields[i][slot];
   b.disabled=lockedField(target);
@@ -1976,16 +2052,67 @@ function openCell(field,i,j){
  $('editor-dock').hidden=false;document.body.classList.add('editing');positionEditor();
  $('current-duties').scrollLeft=0;
  update();
- const cell=field.closest('td'),bounds=cell.getBoundingClientRect();
- const head=document.querySelector('.table-wrap thead th');
- const top=head.getBoundingClientRect().bottom;
+ $('quick-add').scrollTop=0;
+ revealCell(true);
+}
+function revealCell(nearby=false){
+ if(!editTarget)return;
+ const row=editTarget.closest('tr').getBoundingClientRect();
+ const top=document.querySelector('.table-wrap thead th').getBoundingClientRect().bottom;
  const bottom=$('editor-dock').getBoundingClientRect().top-8;
- const row=field.closest('tr');
- const nearby=row.nextElementSibling?.nextElementSibling;
- const available=bottom-$('missing-strip').offsetHeight-head.offsetHeight;
- const target=nearby&&!nearby.hidden?Math.min(nearby.getBoundingClientRect().bottom,bounds.top+available):bounds.bottom;
- if(Math.max(bounds.bottom,target)>bottom)window.scrollBy(0,Math.max(bounds.bottom,target)-bottom);
- else if(bounds.top<top)window.scrollBy(0,bounds.top-top);
+ const limit=$('missing-strip').offsetHeight+document.querySelector('.table-wrap thead th').offsetHeight;
+ const target=nearby?Math.min(row.top+3*row.height,row.top+bottom-limit):row.bottom;
+ if(target>bottom){
+  const headerEnd=document.querySelector('header').getBoundingClientRect().bottom;
+  window.scrollBy(0,Math.min(row.top-limit,Math.max(target-bottom,headerEnd)));
+ }
+ else if(row.top<top)window.scrollBy(0,row.top-top);
+}
+new ResizeObserver(()=>revealCell()).observe($('editor-dock'));
+function nextBlank(){
+ const start=all.indexOf(editTarget);
+ return all.slice(start+1).concat(all.slice(0,start)).find(f=>!lockedField(f)&&!f.value.trim()&&
+  (rosterFilter==='all'||rosterFilter===(all.indexOf(f)%2?'pm':'am')));
+}
+$('editor-next').onclick=()=>{
+ const f=nextBlank(),k=all.indexOf(f);
+ if(f)openCell(f,Math.floor(k/2),k%2);
+};
+$('manual-toggle').onclick=()=>{
+ const input=$('editor-input');
+ input.hidden=!input.hidden;
+ $('manual-toggle').setAttribute('aria-expanded',String(!input.hidden));
+ if(!input.hidden)input.focus();
+};
+let toastTimer;
+function dismissToast(){
+ clearTimeout(toastTimer);
+ const toast=$('edit-toast');
+ toast.hidden=true;
+ if(toast.contains($('confirm-ok'))){
+  $('confirm-ok').onclick=null;
+  $('confirm-ok').removeAttribute('aria-label');
+  $('confirm-cancel').after($('confirm-ok'));
+ }
+}
+function showEdit(field){
+ if(pageSize!=='overview'||document.querySelector('dialog[open]'))return;
+ dismissToast();
+ const toast=$('edit-toast'),snapshot=S.undo.at(-1);
+ toast.firstElementChild.textContent=(field.value.trim()?'已更新 ':'已清空 ')+field.getAttribute('aria-label')+' ·';
+ if(editTarget)$('editor-period').after(toast);
+ else document.body.append(toast);
+ // 清空後沿用確認鍵關閉提示，毋須等候確認。
+ if(!field.value){
+  const done=$('confirm-ok');
+  done.textContent='✕';done.setAttribute('aria-label','關閉提示');done.onclick=dismissToast;toast.append(done);
+ }
+ $('toast-undo').onclick=()=>{
+  dismissToast();
+  if(snapshot===S.undo.at(-1))$('undo').click();
+ };
+ toast.hidden=false;
+ toastTimer=setTimeout(dismissToast,4000);
 }
 function updateOverview(coverage){
  const compact=pageSize==='overview';
@@ -1995,7 +2122,7 @@ function updateOverview(coverage){
  if(!missing.some(x=>x.label===assigning))assigning=null;
  const left=missing.reduce((n,x)=>n+x.remaining,0);
  const count=$('missing-count');
- count.textContent=!coverage?'選擇星期五模板':left?'必派欠 '+left+'：':'✓ '+(S.date===nowDate()?'今日':'當日')+'必派工作已齊';
+ count.textContent=!coverage?'選擇星期五模板':left?'尚有 '+left+' 項必派工作未安排':'✓ 必派工作已全部安排';
  count.closest('.required-row').dataset.complete=String(!!coverage&&!left);
  count.closest('.required-row').hidden=!!assigning;
  count.onclick=showCoverage;
@@ -2025,7 +2152,8 @@ function updateOverview(coverage){
   button.disabled=!canEdit()||lockedField(field)||state==='unavailable';
   button.setAttribute('aria-pressed',String(field===editTarget));
   const flag=({free:'可派',busy:'已有 '+value+'，點選另加 '+assigning,unavailable:'不可派'})[state]||'';
-  const text=document.createElement('span');text.className='cell-text';text.textContent=state==='busy'?'':value||(!state?'＋ 排班':'');
+  const text=document.createElement('span');text.className='cell-text';text.textContent=state==='busy'?'':value||(!state?'＋ 填寫':'');
+  text.classList.toggle('mixed-leave',isLeave(value)&&value.split('\n').some(x=>x.trim()&&!isLeave(x)));
   button.replaceChildren(text);
   if(flag){const badge=document.createElement('small');badge.textContent=flag;button.append(badge);}
   button.setAttribute('aria-label',[NAMES[i],j?'PM':'AM',value||'未填',flag].join(' ').trim());
@@ -2035,6 +2163,8 @@ function updateOverview(coverage){
 function updateEditor(missing){
  const field=editTarget,lines=field.value.split('\n'),input=$('editor-input');
  if(input.value!==field.value)input.value=field.value;
+ $('editor-next').disabled=!nextBlank();
+ $('editor-status').dataset.state=$('dock-status').dataset.state;
  $('editor-status').textContent=$('dock-status').textContent;
  $('editor-undo').disabled=$('undo').disabled;
  $('editor-clear').disabled=!field.value;
@@ -2044,11 +2174,11 @@ function updateEditor(missing){
  editorSignature=signature;current.replaceChildren();
  lines.forEach((line,index)=>{
   if(!line.trim())return;
-  const b=chip(line+' ×',async()=>{
+  const b=chip(line+' ✕',async()=>{
    if(normalizeDuty(line)==='weekend am'&&!await ask('移除 Weekend AM？',weekendWarning(field),'移除'))return;
    if(!canEdit()||editTarget!==field)return;
    S.undo.push(undoSnapshot());if(S.undo.length>20)S.undo.shift();
-   field.value=lines.filter((_,i)=>i!==index).join('\n');changed();
+   field.value=lines.filter((_,i)=>i!==index).join('\n');changed();showEdit(field);
   });
   b.setAttribute('aria-label','移除 '+line);current.append(b);
  });
@@ -2057,13 +2187,18 @@ function updateEditor(missing){
  const quick=$('quick-add');
  const options=Array.from(field.closest('td').querySelector('select').options)
   .filter(o=>o.value==='leave'||o.value.startsWith('duty:'))
-  .filter(o=>!lines.some(line=>o.value==='leave'?isLeave(line):o.text==='OPD'?opdLine(line)!==null:normalizeDuty(line)===normalizeDuty(o.text)))
   .sort((a,b)=>Number(required.has(b.text))-Number(required.has(a.text)));
  quick.replaceChildren(...options.map(o=>{
+  const added=lines.some(line=>o.value==='leave'?isLeave(line):o.text==='OPD'?opdLine(line)!==null:normalizeDuty(line)===normalizeDuty(o.text));
+  if(added){
+   const badge=wkElement('span','added-duty','✓ '+o.text);
+   if(o.text.length>13)badge.classList.add('long-duty');
+   return badge;
+  }
   const b=chip('＋ '+o.text,()=>selectDuty(field,o));
   b.dataset.duty=o.text;b.dataset.missing=required.has(o.text);
   if(o.text.length>13)b.className='long-duty';
-  if(required.has(o.text))b.append(wkElement('small','','仍欠人手'));
+  if(required.has(o.text)&&!added)b.append(wkElement('small','','欠'));
   return b;
  }));
 
@@ -2081,7 +2216,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dia
 function updateFilter(){
  for(const [j,label] of ['上午未填','下午未填'].entries()){
   const total=fields.filter(pair=>!pair[j].value.trim()).length;
-  document.querySelector('[data-filter='+(j?'pm':'am')+']').textContent=label+' ('+total+')';
+  document.querySelector('[data-filter='+(j?'pm':'am')+']').textContent=label+' '+total;
  }
  const period=rosterFilter==='am'?0:1,active=document.activeElement;
  const missing=NAMES.filter((n,i)=>!fields[i][period].value.trim());
@@ -2091,7 +2226,7 @@ function updateFilter(){
  document.querySelectorAll('#rows tr').forEach(row=>{const i=Number(row.dataset.personIndex);row.hidden=!shown.has(i);});
  document.querySelectorAll('[data-filter]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.filter===rosterFilter));b.disabled=S.phase==='loading'||S.previewing;});
  $('page-count').textContent=(rosterPage+1)+' / '+pages;$('page-count').title=matching.length+' 位同事';$('page-prev').disabled=rosterPage===0||S.phase==='loading';$('page-next').disabled=rosterPage>=pages-1||S.phase==='loading';
- $('filter-note').hidden=rosterFilter==='all';$('filter-note').textContent=(rosterFilter==='am'?'AM':'PM')+' 未填：'+missing.length+' 人。未填不代表有空；圖片包括全員。';
+ $('filter-note').hidden=rosterFilter==='all';$('filter-note').textContent=(rosterFilter==='am'?'AM':'PM')+' 未填：'+missing.length+' 人。空格未必代表有空。圖片會列出全部人。';
  document.body.classList.toggle('show-all',pageSize==='all');
 }
 $('page-prev').onclick=()=>{rosterPage=Math.max(0,rosterPage-1);updateFilter();};$('page-next').onclick=()=>{rosterPage++;updateFilter();};
@@ -2107,7 +2242,7 @@ let resizeFrame;addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame)
 function values(){return Object.fromEntries(baseNames.map(n=>[n,fields[NAMES.indexOf(n)].map((el,j)=>isCaller(n)||(j===1&&isPostCaller(n))?rawDutySnapshot[n]?.[j]||'':el.value)]));}
 function setValues(v){rawDutySnapshot=clone(v);rawCallPair=clone(v[S.week.person]||['','']);NAMES.forEach((n,i)=>fields[i].forEach((el,j)=>{el.value=isCaller(n)?'Day call':j===1&&isPostCaller(n)?'Post call off':v[n]?.[j]||'';el.dataset.custom='false';fit(el);}));}
 function say(text,error=false){$('message').textContent=text;$('message').style.color=error?'#8e231b':'';}
-function status(text,state='ready'){$('status').textContent=text;$('status').dataset.state=state;const dock=$('dock-status');dock.dataset.state=state;dock.textContent=state==='saved'?'已自動儲存':state==='error'?(S.loadError?'載入未完成 ↑':S.phase==='conflict'?'版本衝突 ↑':'儲存未確認 ↑'):state==='busy'?(S.phase==='loading'?'載入中…':S.phase==='saving'||S.timer?'正在儲存…':'待儲存'):'自動儲存';dock.setAttribute('aria-label',text+'；查看狀態');}
+function status(text,state='ready'){$('status').textContent=text;$('status').dataset.state=state;const dock=$('dock-status');dock.dataset.state=state;dock.textContent=state==='saved'?'✓ 已自動儲存':state==='error'?(S.loadError?'載入未完成 ↑':S.phase==='conflict'?'版本衝突 ↑':'儲存未確認 ↑'):state==='busy'?(S.phase==='loading'?'載入中…':S.phase==='saving'||S.timer?'正在儲存…':'待儲存'):'自動儲存';if(state==='saved')dock.replaceChildren(wkElement('span','saved-label',dock.textContent));dock.setAttribute('aria-label',text+'；查看狀態');}
 async function rpc(name,...args){
  await Promise.resolve();
  try{return __demoBackend.call(name,args);}
@@ -2165,6 +2300,7 @@ async function load(d){
  try{const [response,people]=await Promise.all([rpc('getRoster',d),rpc('getPeople')]);if(sequence!==loadSequence)return false;S.date=d;S.weekend=response.weekend;weekAnchor=validDate(response.anchorDate)?response.anchorDate:'';S.record=response.record;S.peopleRevision=response.peopleRevision;S.peopleConflict=false;S.week=response.week||weekFallback(d);S.postCall=response.postCall||{revision:0,people:[]};setupWeekChoices(people);nameColors=people.colors||{};S.dates=response.dates;S.backup=response.lastBackup;S.phase='ready';S.dirty=false;S.req=null;S.conflict=null;S.pastEditing=false;S.undo=[];focusSnapshot=null;renderFields(S.record.duties);$('table-section').hidden=false;all.forEach(fit);$('table-caption').textContent='值班表：'+fullDate(d);rebuildDates();savedStatus();say('');update();return true;}catch(e){if(sequence===loadSequence)errorState(e,true);return false;}
 }
 function changed(action='edit'){
+ dismissToast();
  if(editTarget)say('');
  S.nextAction=action;S.dirty=!draftMatches(S.record);clearTimeout(S.timer);
  if(S.dirty){if(S.phase!=='saving')status('正在準備儲存…','busy');S.timer=setTimeout(()=>save(),1000);}else if(S.phase!=='saving')savedStatus();update();
@@ -2213,7 +2349,7 @@ function bindFields(){all.forEach((el,i)=>{
  el.addEventListener('input',()=>{if(focusSnapshot){S.undo.push(JSON.parse(focusSnapshot));if(S.undo.length>20)S.undo.shift();focusSnapshot=null;}fit(el);changed();});
  
 });}
-function ask(title,text,label='繼續'){return new Promise(resolve=>{const d=$('confirm');$('confirm-title').textContent=title;$('confirm-text').textContent=text;$('confirm-ok').textContent=label;const finish=value=>{d.close();$('confirm-ok').onclick=null;$('confirm-cancel').onclick=null;d.oncancel=null;resolve(value);};$('confirm-ok').onclick=()=>finish(true);$('confirm-cancel').onclick=()=>finish(false);d.oncancel=e=>{e.preventDefault();finish(false);};d.showModal();$('confirm-cancel').focus();});}
+function ask(title,text,label='繼續'){dismissToast();return new Promise(resolve=>{const d=$('confirm');$('confirm-title').textContent=title;$('confirm-text').textContent=text;$('confirm-ok').textContent=label;const finish=value=>{d.close();$('confirm-ok').onclick=null;$('confirm-cancel').onclick=null;d.oncancel=null;resolve(value);};$('confirm-ok').onclick=()=>finish(true);$('confirm-cancel').onclick=()=>finish(false);d.oncancel=e=>{e.preventDefault();finish(false);};d.showModal();$('confirm-cancel').focus();});}
 function weekendWarning(field){
  const name=NAMES[Number(field.closest('tr').dataset.personIndex)];
  if(!S.weekend||!field.value.split('\n').some(line=>normalizeDuty(line)==='weekend am'))return '';
@@ -2234,11 +2370,11 @@ async function selectDuty(field,select){
   const retained=previous.split('\n').filter(line=>!isLeave(line)).join('\n').trim();
   const next=retained?retained+'\n'+label:label;
   if(next.length>2000){say('這格已達字數上限，請先縮短內容。',true);return;}
-  S.undo.push(undoSnapshot());if(S.undo.length>20)S.undo.shift();focusSnapshot=null;field.value=next;fit(field);changed();return;
+  S.undo.push(undoSnapshot());if(S.undo.length>20)S.undo.shift();focusSnapshot=null;field.value=next;fit(field);changed();showEdit(field);return;
  }
- if(previous.trim()&&!await ask('清空這格？',weekendWarning(field)+field.getAttribute('aria-label')+' 會改為未填。','清空')){update();return;}
+ if(previous.trim()&&(editTarget!==field||weekendWarning(field))&&!await ask('清空這格？',weekendWarning(field)+field.getAttribute('aria-label')+' 會改為未填。','清空')){update();return;}
  if(!canEdit()||S.date!==date||field.value!==previous){update();return;}
- if(previous){S.undo.push(undoSnapshot());if(S.undo.length>20)S.undo.shift();focusSnapshot=null;field.value='';changed();}else update();
+ if(previous){S.undo.push(undoSnapshot());if(S.undo.length>20)S.undo.shift();focusSnapshot=null;field.value='';changed();showEdit(field);}else update();
 }
 function updateLeaveChoices(){
  const select=$('leave-slot'),prior=select.value;
@@ -2260,10 +2396,10 @@ $('leave-change').onclick=()=>{
 async function chooseLeave(field){
  if(!canEdit()||lockedField(field)||isLeave(field.value))return;
  const date=S.date,previous=field.value;
- if(previous.trim()&&!await ask('改為 Leave？',weekendWarning(field)+'這格已有安排。改為 Leave 後，仍可用「復原上一步」還原。','改為 Leave'))return;
+ if(previous.trim()&&!await ask('改為 Leave？',weekendWarning(field)+'請假會取代原有安排。','改為 Leave'))return;
  if(!canEdit()||S.date!==date||field.value!==previous)return;
  S.undo.push(undoSnapshot());if(S.undo.length>20)S.undo.shift();focusSnapshot=null;
- field.value='Leave';fit(field);changed();
+ field.value='Leave';fit(field);changed();showEdit(field);
 }
 $('undo').onclick=async()=>{
  if(!canEdit()||!S.undo.length)return;
@@ -2275,7 +2411,7 @@ $('undo').onclick=async()=>{
  for(const name of new Set([...nights,...previous.overnightCalls])){
   if(nights.includes(name)!==previous.overnightCalls.includes(name))changes.push(name+' · Overnight call');
  }
- if(!await ask('復原上一步？',monthDay(S.date)+'　'+changes.join('、')+'\n會回復修改前的安排。','復原'))return;
+ if(!await ask('復原？',monthDay(S.date)+'　'+changes.join('、')+'\n會回復修改前的安排。','復原'))return;
  if(!canEdit()||previous!==S.undo.at(-1))return;
  S.undo.pop();setValues(previous.duties);setupOvernightChoices(previous.overnightCalls);focusSnapshot=null;changed();
 };
@@ -2313,7 +2449,7 @@ function prepareImage(){
   shareAll.textContent='分享全部 '+previewFiles.length+' 張';
  }
  $('share').classList.toggle('primary',shareAll.hidden);
- $('share').textContent=previewFiles.length===1?'分享值班表':'分享目前這張';
+ $('share').textContent=previewFiles.length===1?'分享到 Signal':'分享目前這張';
  previewIndex=0;showImagePage();
 }
 function makeImages(){
@@ -2360,12 +2496,12 @@ async function openShare(){
  S.previewing=true;update();
  try{
  const [latest,people]=await Promise.all([rpc('getRoster',S.date),rpc('getPeople')]);nameColors=people.colors||{};setupWeekChoices(people);applyNameColors();
- if(peopleChanged(latest)||latest.record.revision!==S.record.revision||JSON.stringify(Object.keys(latest.record.duties))!==JSON.stringify(baseNames)||(latest.week?.revision||0)!==S.week.revision||!samePostPeople(latest.postCall,S.postCall)){await load(S.date);say('另一人剛修改了這份表。請核對最新內容，再按「預覽及發送排班表」。');return;}
+ if(peopleChanged(latest)||latest.record.revision!==S.record.revision||JSON.stringify(Object.keys(latest.record.duties))!==JSON.stringify(baseNames)||(latest.week?.revision||0)!==S.week.revision||!samePostPeople(latest.postCall,S.postCall)){await load(S.date);say('另一人剛修改了這份表。請核對最新內容，再按「預覽及分享」。');return;}
  S.weekend=latest.weekend;S.postCall=latest.postCall||S.postCall;$('preview-date').textContent=dutyTitle(S.date);const empty=all.filter(el=>!el.value.trim()).length;
  const coverage=coverageResult(),left=coverage?.reduce((n,x)=>n+x.remaining,0);
- $('preview-warning').textContent=!coverage?(new Date(S.date+'T12:00:00Z').getUTCDay()===5?'請先選擇星期五 GA／no GA 模板，再核對工作。':'此日期沒有工作模板，不能確認全部分配。'):left?'尚欠 '+left+' 個工作名額，請核對後再分享。':'當日工作已全部分配'+(empty?'；'+empty+' 格空白（沒有填寫安排）。':'。');$('preview-warning').hidden=false;$('preview-warning').dataset.coverage=coverage&&!left?'complete':'pending';$('preview-check').hidden=!!coverage&&!left;$('preview-check').textContent=coverage?'返回核對尚欠工作':new Date(S.date+'T12:00:00Z').getUTCDay()===5?'返回選擇模板':'返回查看日期';
+ $('preview-warning').textContent=!coverage?(new Date(S.date+'T12:00:00Z').getUTCDay()===5?'請先選擇星期五 GA／no GA 模板，再核對工作。':'此日期沒有工作模板，不能確認全部分配。'):left?'⚠ 尚欠 '+coverage.filter(x=>x.remaining).map(x=>x.label+(x.remaining>1?' × '+x.remaining:'')).join('、'):'✓ 必派工作已全部安排'+(empty?' · '+empty+' 格未填':'');$('preview-warning').hidden=false;$('preview-warning').dataset.coverage=coverage&&!left?'complete':'pending';$('preview-check').hidden=!!coverage&&!left;$('preview-check').textContent=coverage?'返回核對尚欠工作':new Date(S.date+'T12:00:00Z').getUTCDay()===5?'返回選擇模板':'返回查看日期';
  previewFile=null;$('image').removeAttribute('src');prepareImage();$('photo-help').hidden=false;$('photo-tip').hidden=true;$('share-state').textContent='';showPage($('preview'));
- }catch(e){say('暫時未能產生最新圖片，請稍後再按「預覽及發送排班表」。',true);}finally{S.previewing=false;update();}
+ }catch(e){say('暫時未能產生最新圖片，請稍後再按「預覽及分享」。',true);}finally{S.previewing=false;update();}
 };
 $('preview-check').onclick=()=>{hidePage($('preview'));showCoverage();};
 $('preview-close').onclick=()=>hidePage($('preview'));$('preview').onclose=()=>{if($('preview').open)return;previewFile=null;previewImages=[];previewFiles=[];$('image').removeAttribute('src');$('download').removeAttribute('href');};
@@ -2608,7 +2744,7 @@ async function suggestPlan(){
   renderPlan();
   plan.busy=false;planControls(weekendDirty()?'':'目前安排已符合建議。');
  }catch(e){
-  plan.busy=false;renderPlan();planControls('未能試排，請再按「自動試排未固定週末」。');
+  plan.busy=false;renderPlan();planControls('未能試排，請再按「試排未定週末」。');
   $('weekend-apply').disabled=true;
  }
 }
@@ -2628,7 +2764,7 @@ $('weekend-month').onchange=async e=>{
  await loadPlan(month);
 };
 $('weekend-unlock').onclick=async()=>{
- if(await ask('修改已過週末？','這會解鎖本月已過的週末。儲存後，過往的排班和輪值次數會一併更新。','解鎖')){
+ if(await ask('修改過往週末？','這會解鎖本月已過的週末。儲存後，過往的排班和輪值次數會一併更新。','解鎖')){
   plan.pastUnlocked=true;planControls('已解鎖本月已過的週末。');
  }
 };
@@ -3115,7 +3251,9 @@ function renderWeek(){
  if(!date)return;
  const index=(new Date(date+'T00:00:00Z').getUTCDay()+6)%7;
  const today=nowDate();
- $('date-title').textContent=(date===today?'今日 · ':date===calDay(today,1)?'明日 · ':'')+monthDay(date)+'（'+weekdays[index]+'）';
+ $('date-title').replaceChildren((date===calDay(today,1)?'明日 · ':'')+monthDay(date)+'（'+weekdays[index]+'）');
+ if(date===today)$('date-title').prepend(wkElement('span','today-tag','今日'));
+ $('setup-dialog').querySelector('h2').textContent=(date===today?'今日':monthDay(date))+' Call 及請假';
  $('today-jump').hidden=date===today;
  if(Number.isInteger(S.weekend?.phase)&&S.date===date)weekAnchor=calDay(date,-S.weekend.phase);
  days.forEach((button,i)=>{
