@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-HK"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mLTN1Oo6vnL6S3Yrr2pzpcmZtpLC3b02wLLI4HPZVj0='; style-src 'unsafe-inline'; connect-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Daily Duty 模擬試玩版</title><style>
+<html lang="zh-HK"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uFM233oY4xwmxL5SnPa46WPDH5QHdLB/K8nzQvaZzM4='; style-src 'unsafe-inline'; connect-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Daily Duty 試玩版</title><style>
 /* Daily Duty · 同一套顏色、字級和觸控尺寸供四頁使用。 */
 :root{
  color-scheme:light; font:16px/1.38 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang HK",sans-serif;
@@ -363,7 +363,25 @@ body>#edit-toast{position:fixed;bottom:calc(var(--tabs) + 6px);left:12px;right:1
  #editor-dock{max-height:min(48dvh,calc(100dvh - var(--keyboard,0px) - 10px))}
  #editor-dock #quick-add{max-height:104px}
 }
-</style></head><body><main>
+.week-strip .holiday b,.week-strip .holiday small,#date-title .holiday-date{color:#d0021b}
+.week-strip .holiday[aria-current] b{background:#d0021b;color:#fff}
+#date-title .holiday-name{display:inline-block;vertical-align:middle;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;background:#ffe5e5;color:#b00016;border-radius:6px;padding:3px 6px;margin-left:2px}
+#rows .duty-cell[data-fix=true] .cell-text:after{content:' ›';white-space:nowrap}
+#call-fix,#people-dialog{overscroll-behavior:contain}
+#call-fix label,.people-from label{display:block;font-weight:600;margin:12px 0 4px}
+#call-fix select,.people-from input{width:100%}
+#call-fix-close{min-width:44px}
+#call-fix-save,#call-fix-other{margin-top:10px}
+#call-fix-state{min-height:1.4em}
+#editor-restore{width:100%}
+#people-save{flex:1 0 100%}
+#people-state:not(:empty){bottom:102px}
+.people-row{grid-template-columns:repeat(5,minmax(0,1fr))}
+.member-rename{grid-column:1/-1;display:grid;gap:6px;padding:8px;border-radius:12px;background:#ffffffd9}
+.member-rename button{font-size:16px;min-height:46px}
+.member-rename small{font-size:14px;line-height:1.45}
+.member-was{font-weight:400;font-size:14px;margin-left:4px}
+</style></head><body><main><p id="demo-note" style="margin:0 -10px;padding:8px 12px;background:#fff0c7;color:#5c3b00;font-size:15px;line-height:1.4"><strong>試玩版</strong>：關閉或重新整理後，內容會還原。請勿當正式更表使用。</p>
 <header>
  <h1 id="duty-title" class="sr-only">Daily Duty</h1>
  <div class="header-bar">
@@ -407,12 +425,15 @@ body>#edit-toast{position:fixed;bottom:calc(var(--tabs) + 6px);left:12px;right:1
 <p id="message" class="message" role="status" aria-live="polite"></p>
 
 <dialog id="cell-dialog"><div class="dialog-top"><h2 id="cell-title">編輯工作</h2><button id="cell-close" type="button">完成</button></div><textarea id="cell-editor" maxlength="2000" aria-label="完整工作內容"></textarea><p>修改會自動儲存。</p></dialog>
+<dialog id="call-fix" aria-labelledby="call-fix-title"><div class="dialog-top"><h2 id="call-fix-title"></h2><button id="call-fix-close" type="button">返回</button></div><p id="call-fix-reason"></p>
+<label id="call-fix-label" for="call-fix-person"></label><select id="call-fix-person"></select><button id="call-fix-save" type="button" class="wide primary">更改當值</button>
+<button id="call-fix-other" type="button" class="wide"></button><p id="call-fix-state" role="status" aria-live="polite"></p></dialog>
 <dialog id="coverage-dialog"><div class="dialog-top"><h2>每日工作核對</h2><button id="coverage-close" type="button">返回安排</button></div><p id="coverage-dialog-date"></p><ul id="duty-checklist"></ul></dialog>
 <dialog id="setup-dialog"><div class="dialog-top"><h2>今日 Call 及請假</h2><button id="setup-close" type="button">完成</button></div><label for="date">日期</label><div class="date-row"><input type="date" id="date"><button id="today" type="button">今日</button></div><p id="full-date" class="full-date"></p>
 <label id="template-label" for="day-template">當日工作模板</label><select id="day-template" aria-describedby="template-help"></select><p id="template-help" style="font-size:15px">星期五選 GA 或 no GA。原有安排會保留。</p><button type="button" id="calendar-open" class="wide">匯入當值及假期</button><button type="button" id="weekend-open" class="wide">本月週末排班</button><details class="history"><summary>已儲存日期</summary><label for="history" class="sr-only">選擇已儲存日期</label><select id="history"><option value="">正在載入舊表…</option></select></details>
 <section id="daily-notice" aria-labelledby="notice-title-heading"><h2 id="notice-title-heading">Call／請假</h2><dl><dt id="notice-weekend-label" hidden>Weekend AM</dt><dd id="notice-weekend" hidden></dd><dt>Day call</dt><dd id="notice-day"></dd><dt>Overnight call</dt><dd id="notice-overnight"></dd><dt>On leave</dt><dd id="notice-leave"></dd><dt>OPD 病人人次</dt><dd id="notice-opd"></dd></dl><details><summary>查看 OPD 詳情</summary><ul id="notice-opd-details"></ul><p class="call-note">在工作欄填「OPD 28」代表 28 人。</p></details><p id="notice-state"></p></section>
 <section class="call-panel" aria-labelledby="call-heading"><h2 id="call-heading">Call 安排</h2><div id="week-call-controls"><label id="week-call-label" for="week-call">本週 Day call</label><select id="week-call"><option value="">本週沒有 Day call</option></select><p id="week-call-status" role="status" aria-live="polite">星期一至五全日；取消後還原原有安排。</p><div id="week-call-actions" hidden><button id="week-call-retry" type="button">再試儲存</button><button id="week-call-recover" type="button">核對最新設定</button></div></div>
-<div class="overnight-row"><label for="overnight-call">Overnight call</label><select id="overnight-call" aria-describedby="overnight-help"><option value="">＋ 加入同事</option></select></div><div id="overnight-people"></div><p class="call-note" id="overnight-help">可選多人。當日工作不變，翌日下午自動排 Post call off。</p>
+<div class="overnight-row"><label for="overnight-call">Overnight call</label><select id="overnight-call" aria-describedby="overnight-help"><option value="">＋ 加入同事</option></select></div><div id="overnight-people"></div><p class="call-note" id="overnight-help">可選多人。臨時換人時，先加入新同事，再按原來姓名的 ×。翌日下午的 Post call off 會自動跟隨。</p>
 <label for="leave-slot">請假時段</label><select id="leave-slot"></select>
 <button class="wide" id="leave-change" type="button">加入請假</button>
 </section><label for="page-size">每頁顯示</label><select id="page-size"><option value="overview">全員總覽</option><option value="2">2 位同事</option><option value="1">1 位同事</option><option value="all">全部人</option></select></dialog>
@@ -424,11 +445,11 @@ body>#edit-toast{position:fixed;bottom:calc(var(--tabs) + 6px);left:12px;right:1
  <button id="layout-mode" type="button" aria-pressed="false">大字排班模式</button>
  <details id="quick-guide"><summary>30 秒上手</summary><div class="guide-body">
 <ol><li>按日期揀日子。星期五先選 GA 或 no GA。</li>
-<li>點「Call／請假」改本週 Day call、當晚 Overnight call 或半日假。翌日下午自動排 Post call off。</li>
+<li>點「Call／請假」改本週 Day call、當晚 Overnight call 或半日假。翌日下午自動排 Post call off。計劃有變，直接點紫色格更改。</li>
 <li>點醫生的上午或下午格加工作。也可先按「派」再選人，已有的工作會保留。</li>
 <li>「上午未填」和「下午未填」用來找空格。橙色項目仍欠人手。同一人早午做同一項工作，只計一人。</li>
 <li>見到「已自動儲存」後，按「預覽及分享」，再揀 Signal。</li></ol>
-<p><strong>改成員</strong>：按「管理醫生名單」新增、暫停／恢復或移除，再按「儲存名單」。只影響尚未儲存的新日期；舊表不變。暫停不設到期日，要手動恢復。只請假一天，請在當天選「On leave」。</p>
+<p><strong>改成員</strong>：按「管理醫生名單」，先選生效日期，再新增、改名、暫停或移除，最後儲存。生效日及之後已排好的日子會一併更新，之前的舊表不變。暫停後要手動恢復。只請假一天，請在當天選「On leave」。</p>
 <p>pm WR 可重複分派。On leave、Post call off、If ERCP 不計入必派工作。兼任安排請自行核對。</p>
 </div></details></div>
 </dialog>
@@ -438,6 +459,7 @@ body>#edit-toast{position:fixed;bottom:calc(var(--tabs) + 6px);left:12px;right:1
  <div class="segments" id="editor-period" role="group" aria-label="編輯時段">
   <button type="button" data-slot="0">上午 AM</button><button type="button" data-slot="1">下午 PM</button>
  </div>
+ <button id="editor-restore" type="button" hidden></button>
  <div id="current-duties" class="rail" aria-label="已安排工作"></div>
  <div class="editor-actions"><button id="editor-clear" type="button">清空</button><button id="editor-next" type="button">下一格未填 ›</button><button id="editor-undo" type="button">復原</button></div>
  <div id="quick-add" class="rail" role="group" aria-label="加入工作"></div>
@@ -489,7 +511,7 @@ body>#edit-toast{position:fixed;bottom:calc(var(--tabs) + 6px);left:12px;right:1
  <div id="weekend-message" role="status" aria-live="polite"></div>
  <div class="wk-actions"><button type="button" id="weekend-suggest">試排未定週末</button><button type="button" id="weekend-apply" class="primary">儲存本月排班</button></div>
 </dialog>
-<dialog id="people-dialog"  aria-labelledby="people-title"><h2 id="people-title">管理醫生名單</h2><p>名單只用於未儲存的新日期，舊表不變。暫停後可隨時恢復；底色套用至各日期。</p><div class="member-add"><label for="people-name">新增姓名</label><input id="people-name" maxlength="40" autocomplete="off" placeholder="輸入新同事姓名"><button id="people-add" type="button" class="wide">新增</button></div><p id="people-count" role="status"></p><ul id="people-list"></ul><p id="people-state" role="status" aria-live="polite"></p><div class="dialog-actions"><button id="people-save" class="primary" type="button">儲存名單</button><button id="people-recover" type="button" hidden>核對雲端並返回修改</button><button id="people-reload" type="button" hidden>載入最新名單</button><button id="people-close" type="button">取消</button></div></dialog>
+<dialog id="people-dialog"  aria-labelledby="people-title"><h2 id="people-title">管理醫生名單</h2><div class="people-from"><label for="people-from">由哪天開始生效</label><input type="date" id="people-from"><p id="people-range"></p></div><div class="member-add"><label for="people-name">新增姓名</label><input id="people-name" maxlength="40" autocomplete="off" placeholder="輸入新同事姓名"><button id="people-add" type="button" class="wide">新增</button></div><p id="people-count" role="status"></p><ul id="people-list"></ul><p id="people-state" role="status" aria-live="polite"></p><div class="dialog-actions"><button id="people-save" class="primary" type="button">儲存名單</button><button id="people-recover" type="button" hidden>核對雲端並返回修改</button><button id="people-reload" type="button" hidden>載入最新名單</button><button id="people-close" type="button">取消</button></div></dialog>
 <dialog class="tab-page" id="preview" aria-labelledby="preview-title"><div class="wk-head"><h2 id="preview-title">預覽及分享</h2><button id="preview-close" type="button">返回修改</button></div>
 <div class="wk-scroll"><p id="preview-date"></p>
 
@@ -504,7 +526,6 @@ body>#edit-toast{position:fixed;bottom:calc(var(--tabs) + 6px);left:12px;right:1
 <script>
 'use strict';
 (()=>{
-
 const __demoBackend = (() => {
   const demoKey = 'A'.repeat(43);
   let active = 'demo@example.com', effective = active, locked = false, triggerList = [], created = 0;
@@ -725,12 +746,21 @@ function aliases_(value,names,inactive=[]){
  }
  return result;
 }
+// 每項為 [原名, 新名, 是否同一人]。換另一位醫生接手時，最後一項為 false。
+function renames_(value,names){
+ if(!Array.isArray(value)||!value.length||value.length>30||value.some(r=>!Array.isArray(r)||r.length!==3||typeof r[2]!=='boolean'))throw new Error('Invalid renamed members.');
+ names_(value.map(r=>r[0]));names_(value.map(r=>r[1]));
+ if(value.some(([old,to])=>names.includes(old)||!names.includes(to)))throw new Error('Invalid renamed members.');
+ return value.map(r=>r.slice());
+}
 function peoplePayload_(raw){
  const value=JSON.parse(raw),legacy=Array.isArray(value),names=names_(legacy?value:value.names),colors=colors_(legacy?undefined:value.colors,names);
  const payload={names,colors};
  if(!legacy&&Object.prototype.hasOwnProperty.call(value,'inactive'))payload.inactive=inactive_(value.inactive,names);
  if(!legacy&&value.weekendEligible!==undefined)payload.weekendEligible=weekendEligible_(value.weekendEligible,names);
  if(!legacy&&value.aliases!==undefined)payload.aliases=aliases_(value.aliases,names,payload.inactive);
+ if(!legacy&&value.from!==undefined)payload.from=date_(value.from);
+ if(!legacy&&value.renames!==undefined)payload.renames=renames_(value.renames,names);
  if(JSON.stringify(legacy?names:payload)!==raw)throw new Error('People history is invalid.');
  return payload;
 }
@@ -747,17 +777,37 @@ function peopleRows_(sheet){
   });return rows;
 }
 function personRow_(r){return {revision:Number(r[0]),updated:r[1],requestId:r[2],...peoplePayload_(r[3])};}
-function people_(){const rows=peopleRows_();return rows.length?personRow_(rows[rows.length-1]):{revision:0,names:PEOPLE.slice(),updated:''};}
-function publicPeople_(p){return {revision:p.revision,names:p.names.slice(),colors:colors_(p.colors,p.names),inactive:inactive_(p.inactive,p.names),weekendEligible:weekendEligible_(p.weekendEligible,p.names),...(p.aliases?{aliases:p.aliases}:{}),updated:p.updated};}
-function getPeople(key){linkIdentity_(key);return locked_(()=>publicPeople_(people_()));}
+function today_(){return Utilities.formatDate(new Date(),TZ,'yyyy-MM-dd');}
+// 每份名單可有生效日期。某日的名單取當日或之前最近生效的一份；同日生效則取最後儲存的一份。
+function peopleAt_(history,date){
+ let found=null;
+ for(const p of history)if((p.from||'')<=date&&(!found||(p.from||'')>=(found.from||'')))found=p;
+ return {...(found||{revision:0,names:PEOPLE.slice(),updated:''}),head:history.length,history,until:history.map(p=>p.from||'').filter(d=>d>date).sort()[0]||''};
+}
+function people_(date=today_()){return peopleAt_(peopleRows_().map(personRow_),date);}
+// 讀取較早日期的 Call 時，按其間生效的改名找回現時姓名。sameOnly 只跟同一人的改名。
+function carry_(history,name,since,date,sameOnly){
+ const lists=(history||[]).filter(p=>p.renames&&p.from>since&&p.from<=date).sort((a,b)=>a.from.localeCompare(b.from)||a.revision-b.revision);
+ for(const p of lists){const r=p.renames.find(r=>r[0]===name&&(r[2]||!sameOnly));if(r)name=r[1];}
+ return name;
+}
+function publicPeople_(p){return {revision:p.revision,names:p.names.slice(),colors:colors_(p.colors,p.names),inactive:inactive_(p.inactive,p.names),weekendEligible:weekendEligible_(p.weekendEligible,p.names),...(p.aliases?{aliases:p.aliases}:{}),updated:p.updated,...(p.head===undefined||p.head===p.revision?{}:{head:p.head}),...(p.from?{from:p.from}:{}),...(p.until?{until:p.until}:{})};}
+function getPeople(...args){
+ const key=args.pop(),date=args.length?date_(args[0]):undefined;
+ linkIdentity_(key);return locked_(()=>publicPeople_(people_(date)));
+}
 function savePeople(request,key){
-  linkIdentity_(key);
+  const email=linkIdentity_(key);
   if(!request||typeof request!=='object'||!Number.isSafeInteger(request.expectedRevision)||request.expectedRevision<0||typeof request.requestId!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(request.requestId))throw new Error('Invalid people request.');
   const names=names_(request.names);
+  if(request.from!==undefined)date_(request.from);
+  else if(request.renames!==undefined)throw new Error('Invalid people request.');
   return locked_(()=>{
-    const rows=peopleRows_(),current=rows.length?personRow_(rows[rows.length-1]):{revision:0,names:PEOPLE.slice(),updated:''};
-    const prior=rows.find(r=>r[2]===request.requestId);
-    const inherited=prior?personRow_(prior):current;
+    const rows=peopleRows_(),history=rows.map(personRow_);
+    const prior=rows.find(r=>r[2]===request.requestId),saved=prior&&personRow_(prior);
+    // 舊網頁不會傳生效日期。已有按日生效的名單時，當作由今日起生效。
+    const from=request.from!==undefined?request.from:saved?saved.from:history.some(p=>p.from)?today_():undefined;
+    const current=peopleAt_(history,from||'9999-12-31'),inherited=saved||current;
     const retained=Object.fromEntries(names.filter(n=>inherited.colors&&Object.prototype.hasOwnProperty.call(inherited.colors,n)).map(n=>[n,inherited.colors[n]]));
     const colors=colors_(request.colors===undefined?retained:request.colors,names);
     // Old clients keep paused state; replay the exact historical payload shape.
@@ -767,23 +817,91 @@ function savePeople(request,key){
       payloadObject.weekendEligible=weekendEligible_(request.weekendEligible===undefined?inherited.weekendEligible.filter(n=>names.includes(n)):request.weekendEligible,names);
     if(request.aliases!==undefined||inherited.aliases!==undefined)
       payloadObject.aliases=aliases_(request.aliases===undefined?Object.fromEntries(Object.entries(inherited.aliases).filter(([n])=>names.includes(n))):request.aliases,names,payloadObject.inactive);
+    if(from!==undefined)payloadObject.from=from;
+    if(request.renames!==undefined)payloadObject.renames=renames_(request.renames,names);
     const payload=JSON.stringify(payloadObject);
     if(prior){
       if(Number(prior[0])!==request.expectedRevision+1||JSON.stringify(peoplePayload_(prior[3]))!==payload)throw new Error('Save identifier mismatch.');
-      if(current.revision!==Number(prior[0]))return {ok:false,conflict:true,replayed:true,people:publicPeople_(current)};
-      return {ok:true,replayed:true,people:publicPeople_(current)};
+      if(history.length!==Number(prior[0]))return {ok:false,conflict:true,replayed:true,people:publicPeople_(current)};
+      // 上次可能只存了名單。重試時補回尚未更新的日子。
+      const applied=request.from!==undefined&&writePeoplePlan_(planPeople_(history,from,request.requestId,email));
+      return {ok:true,replayed:true,people:publicPeople_(peopleAt_(history,from||'9999-12-31')),...(applied?{applied}:{})};
     }
-    if(current.revision!==request.expectedRevision)return {ok:false,conflict:true,people:publicPeople_(current)};
+    if(history.length!==request.expectedRevision)return {ok:false,conflict:true,people:publicPeople_(current)};
+    if(request.from!==undefined&&from<today_())throw new Error('Choose today or a later effective date.');
+    if((payloadObject.renames||[]).some(([old,to])=>!current.names.includes(old)||current.names.includes(to)))throw new Error('Invalid renamed members.');
     if(rows.length>=20000)throw new Error('People history full.');
-    const row=[String(current.revision+1),new Date().toISOString(),request.requestId,payload];
-    personRow_(row);
+    const row=[String(history.length+1),new Date().toISOString(),request.requestId,payload];
+    const next=[...history,personRow_(row)];
+    // 先核對所有受影響的日子，全部有效才寫入名單。
+    const plan=request.from!==undefined&&planPeople_(next,from,request.requestId,email);
     let sheet=database_().getSheetByName('People');
     if(!sheet){properties_().setProperty('DUTY_PEOPLE_INITIALISED','1');sheet=database_().insertSheet('People');writePlainGrid_(sheet.getRange(1,1,1,4),[PEOPLE_HEADER]);sheet.setFrozenRows(1);}
     const position=sheet.getLastRow()+1;ensureRows_(sheet,position);const range=sheet.getRange(position,1,1,4);
     writePlainGrid_(range,[row]);SpreadsheetApp.flush();
     if(JSON.stringify(readPlainGrid_(range)[0])!==JSON.stringify(row))throw new Error('People save could not be verified. Retry the same save.');
-    return {ok:true,people:publicPeople_(personRow_(row))};
+    const applied=plan&&writePeoplePlan_(plan);
+    return {ok:true,people:publicPeople_(peopleAt_(next,from||'9999-12-31')),...(applied?{applied}:{})};
   });
+}
+// 請假、補假和個人課程屬於原來那位醫生，換人接手時不會轉過去。
+function personalLine_(line){return /\bleave\b|^\s*(?:post call off|atls course)\s*$/i.test(line);}
+function movePeople_(record,people){
+ const changes=new Map((people.renames||[]).map(([old,to,same])=>[old,{to,same}]));
+ const active=people.names.filter(n=>!(people.inactive||[]).includes(n)),blank=empty_(record.date,people).duties;
+ const to=n=>changes.has(n)?changes.get(n).to:n,moved={};
+ for(const [name,pair] of Object.entries(record.duties)){
+  const next=to(name),own=changes.get(name)?.same!==false?pair:pair.map((v,i)=>{
+   const work=v.split('\n').filter(line=>!personalLine_(line)).join('\n');
+   return work||!v?work:blank[next]?.[i]||'';
+  });
+  moved[next]=!moved[next]?own:moved[next].map((v,i)=>[...new Set((v+'\n'+own[i]).split('\n'))].filter(Boolean).join('\n'));
+ }
+ const calls=[...new Set((record.overnightCalls||[]).map(to))];
+ const busy=n=>moved[n].some((v,i)=>v.trim()&&!defaultOpd_(record.date,i?'pm':'am',v));
+ const duties=Object.fromEntries([...active.map(n=>[n,moved[n]||blank[n]]),...Object.keys(moved).filter(n=>!active.includes(n)&&busy(n)).map(n=>[n,moved[n]])]);
+ const sources={};
+ for(const [key,s] of Object.entries(record.cellSources||{})){
+  const [,slot,name]=/^(am|pm|call):([\s\S]+)$/.exec(key),next=to(name);
+  if(slot!=='call'&&!Object.prototype.hasOwnProperty.call(duties,next))continue;
+  const value=cellValue_(duties,calls,slot,next);
+  if(s.source==='manual')sources[slot+':'+next]=s;
+  else if(value&&value===cellValue_(record.duties,record.overnightCalls||[],slot,name))sources[slot+':'+next]={source:'calendar',hash:sourceHash_(slot,next,value)};
+ }
+ pruneCallSources_(sources,people);
+ const week=record.weekCall&&{...record.weekCall,person:to(record.weekCall.person)};
+ const meta=record.weekendMeta&&{...record.weekendMeta,specialist:to(record.weekendMeta.specialist)};
+ const released=record.exceptions&&Object.fromEntries(Object.entries(record.exceptions).map(([k,list])=>[k,[...new Set(list.map(to))]]));
+ return {payload:rosterPayload_(duties_(duties),record.template||'',week,calls,meta,Object.keys(sources).length?sources:undefined,released),
+  kept:[...new Set([...Object.keys(duties),...calls])].filter(n=>!active.includes(n))};
+}
+// 名單生效後，已排好的日子一併換用。名單以外的人如仍有工作，會留在表內並列出，不會靜靜刪走安排。
+function planPeople_(history,from,requestId,email){
+ const sheet=sheet_(),rows=rowsFrom_(sheet),stamp=new Date().toISOString();
+ const prefix='pl_'+digestGrid_(requestId).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'_';
+ const pending=[],dates=[],kept=[];
+ for(const date of dates_(rows).reverse()){
+  const people=peopleAt_(history,date);
+  if(date<from||people.revision!==history.length)continue;
+  const row=latestRow_(rows,date),record=fromRow_(row),rid=prefix+date.replace(/-/g,'');
+  const done=rows.some(r=>r[4]===rid),next=movePeople_(record,done?{...people,renames:undefined}:people);
+  for(const name of next.kept)kept.push({date,name});
+  if(done){dates.push(date);continue;}
+  if(next.payload===rosterPayload_(record.duties,record.template||'',record.weekCall,record.overnightCalls,record.weekendMeta,record.cellSources,record.exceptions))continue;
+  const changed=[date,String(record.revision+1),stamp,email,rid,next.payload,'edit'];
+  fromRow_(changed);pending.push(changed);dates.push(date);
+ }
+ if(rows.length+pending.length>80000)throw new Error('Archive full.');
+ return {sheet,pending,dates,kept};
+}
+function writePeoplePlan_({sheet,pending,dates,kept}){
+ if(pending.length){
+  const start=sheet.getLastRow()+1;ensureRows_(sheet,start+pending.length-1);
+  const range=sheet.getRange(start,1,pending.length,HEADER.length);
+  writePlainGrid_(range,pending);SpreadsheetApp.flush();
+  if(JSON.stringify(readPlainGrid_(range))!==JSON.stringify(pending))throw new Error('People save could not be verified. Retry the same save.');
+ }
+ return {dates,kept};
 }
 function duties_(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid duty record.');
@@ -808,13 +926,30 @@ function weekCall_(value,date){
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).join(',')!=='revision,person'||!Number.isSafeInteger(value.revision)||value.revision<1||typeof value.person!=='string'||monday_(date)!==date)throw new Error('Invalid weekly Day call.');
  if(value.person)names_([value.person]);return {revision:value.revision,person:value.person};
 }
-function weekFor_(rows,date){
+function weekFor_(rows,date,people){
  const monday=monday_(date),day=new Date(date+'T12:00:00Z').getUTCDay(),available=day>=1&&day<=5;
  const row=available?latestRow_(rows,monday):null,w=row?fromRow_(row).weekCall:null;
- return {date:monday,revision:w?.revision||0,person:w?.person||'',available};
+ return {date:monday,revision:w?.revision||0,person:carry_(people?.history,w?.person||'',monday,date),available};
 }
 function overnightCalls_(value){if(value===undefined)return [];if(!Array.isArray(value)||value.length>30)throw new Error('Invalid overnight calls.');return value.length?names_(value):[];}
-function postCallFor_(rows,date){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);const previous=d.toISOString().slice(0,10),row=latestRow_(rows,previous),record=row?fromRow_(row):null;return {date:previous,revision:record?.revision||0,people:record?.overnightCalls||[]};}
+function postCallFor_(rows,date,people){
+ const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);
+ const previous=d.toISOString().slice(0,10),row=latestRow_(rows,previous),record=row?fromRow_(row):null;
+ const callers=record?.overnightCalls||[],names=[...new Set(callers.map(n=>carry_(people?.history,n,previous,date,true)))];
+ return {date:previous,revision:record?.revision||0,people:names,...(JSON.stringify(names)===JSON.stringify(callers)?{}:{callers})};
+}
+// 只取消某日的固定安排：day 為本週 Day call，post 為前一晚 Call 帶來的 Post call off。原來的 Call 記錄不變。
+function exceptions_(value){
+ if(value===undefined)return undefined;
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!['day','post'].includes(k)))throw new Error('Invalid call exception.');
+ const out={};
+ for(const k of ['day','post']){const list=overnightCalls_(value[k]);if(list.length)out[k]=list;}
+ return Object.keys(out).length?out:undefined;
+}
+function liveExceptions_(value,week,postCall){
+ return exceptions_({day:(value?.day||[]).filter(n=>n===week.person),post:(value?.post||[]).filter(n=>postCall.people.includes(n))});
+}
+function released_(record,kind,name){return !!record?.exceptions?.[kind]?.includes(name);}
 const CALENDAR_VALUES=['On leave','Day call','ERCP','EOGD','ETC','ATLS Course','OPD','Additional new case clinic'];
 const CALL_VALUE='Overnight call';
 // 同一次執行會重讀歷史版本，相同的來源只需計算一次摘要。
@@ -863,9 +998,9 @@ function editedSources_(old,duties,calls=[],people=people_()){
  pruneCallSources_(sources,people);
  return Object.keys(sources).length?sources:undefined;
 }
-function rosterPayload_(duties,template,weekCall,overnightCalls,weekendMeta,cellSources){
- if(weekendMeta||cellSources){
-  const payload=JSON.stringify({format:'roster-v5',duties,template,...(weekCall?{weekCall}:{}),overnightCalls:overnightCalls||[],weekendMeta,cellSources});
+function rosterPayload_(duties,template,weekCall,overnightCalls,weekendMeta,cellSources,exceptions){
+ if(weekendMeta||cellSources||exceptions){
+  const payload=JSON.stringify({format:'roster-v5',duties,template,...(weekCall?{weekCall}:{}),overnightCalls:overnightCalls||[],weekendMeta,cellSources,exceptions});
   if(payload.length>50000)throw new Error('This table contains too much text. Shorten some entries before saving.');
   return payload;
  }
@@ -882,12 +1017,13 @@ function fromRow_(r) {
   const overnightCalls=overnightCalls_(modern&&['roster-v4','roster-v5'].includes(value.format)?value.overnightCalls:undefined);
   const weekendMeta=value.format==='roster-v5'&&value.weekendMeta!==undefined?validateWeekendMeta_(value.weekendMeta,date,duties):undefined;
   const cellSources=value.format==='roster-v5'&&value.cellSources!==undefined?cellSources_(value.cellSources,duties,overnightCalls):undefined;
+  const exceptions=value.format==='roster-v5'?exceptions_(value.exceptions):undefined;
   // 最早的日表直接儲存 duties，亦接受明示 v1 的封裝。各版本保留原有的嚴格欄位核對。
   const canonical=value.format==='roster-v1'?JSON.stringify({format:'roster-v1',duties}):
-    value.format==='roster-v5'&&!weekendMeta&&!cellSources?JSON.stringify({format:'roster-v5',duties,template,...(weekCall?{weekCall}:{}),overnightCalls}):
-    rosterPayload_(duties,template,weekCall,overnightCalls,weekendMeta,cellSources);
+    value.format==='roster-v5'&&!weekendMeta&&!cellSources&&!exceptions?JSON.stringify({format:'roster-v5',duties,template,...(weekCall?{weekCall}:{}),overnightCalls}):
+    rosterPayload_(duties,template,weekCall,overnightCalls,weekendMeta,cellSources,exceptions);
   if (canonical!==r[5]) throw new Error('A stored duty record is invalid. Ask the administrator to inspect the record sheet.');
-  return {date,revision,updated:r[2],duties,...(template?{template}:{}),...(weekCall?{weekCall}:{}),...(overnightCalls.length?{overnightCalls}:{}),...(weekendMeta?{weekendMeta}:{}),...(cellSources?{cellSources}:{})};
+  return {date,revision,updated:r[2],duties,...(template?{template}:{}),...(weekCall?{weekCall}:{}),...(overnightCalls.length?{overnightCalls}:{}),...(weekendMeta?{weekendMeta}:{}),...(cellSources?{cellSources}:{}),...(exceptions?{exceptions}:{})};
 }
 function latestRow_(rows,date) {
   let selected = null;
@@ -982,26 +1118,30 @@ function doPost(event) {
     const raw=event && event.postData && event.postData.contents;
     if(typeof raw!=='string'||raw.length>200000) throw new Error('Invalid request.');
     const body=JSON.parse(raw), methods={getRoster,getRevisions,saveRoster,exportRosters,getPeople,savePeople,saveWeekCall,getWeekendSummary,suggestWeekendPlan,saveWeekendPlan,getImportContext,importCalendarBatch};
-    if(!Object.prototype.hasOwnProperty.call(methods,body.method)||!Array.isArray(body.args)||body.args.length!==(['exportRosters','getPeople'].includes(body.method)?0:1)) throw new Error('Invalid request.');
+    if(!Object.prototype.hasOwnProperty.call(methods,body.method)||!Array.isArray(body.args)||body.args.length!==(['exportRosters','getPeople'].includes(body.method)?0:1)&&!(body.method==='getPeople'&&body.args.length===1)) throw new Error('Invalid request.');
     output={ok:true,result:methods[body.method](...body.args,body.key)};
   } catch(error) { output={ok:false,error:String(error.message)}; }
   return ContentService.createTextOutput(JSON.stringify(output)).setMimeType(ContentService.MimeType.JSON);
 }
 function calendarDay_(rows,date,people){
  const row=latestRow_(rows,date),record=row?fromRow_(row):empty_(date,people);
- const week=weekFor_(rows,date),post=postCallFor_(rows,date);
+ const week=weekFor_(rows,date,people),post=postCallFor_(rows,date,people);
  const nextDate=new Date(Date.parse(date+'T00:00Z')+86400000).toISOString().slice(0,10);
  const next=latestRow_(rows,nextDate),tomorrow=next?fromRow_(next):null;
  const masked=tomorrow?Object.keys(tomorrow.duties).filter(n=>tomorrow.duties[n][1]&&tomorrow.cellSources?.['pm:'+n]?.source!=='calendar'&&
    (tomorrow.cellSources?.['pm:'+n]?.manualOverride||!defaultOpd_(nextDate,'pm',tomorrow.duties[n][1]))):[];
- return {record,week:week.person,weekRevision:week.revision,post:post.people,nextRevision:tomorrow?.revision||0,masked,nextDate};
+ return {record,week:released_(record,'day',week.person)?'':week.person,weekRevision:week.revision,post:post.people.filter(n=>!released_(record,'post',n)),peopleRevision:people.revision,nextRevision:tomorrow?.revision||0,masked,nextDate};
 }
 function getImportContext(dates,key){
  linkIdentity_(key);
  if(!Array.isArray(dates)||!dates.length||dates.length>93||new Set(dates).size!==dates.length)throw new Error('Invalid calendar dates.');
  return locked_(()=>{
-  const people=people_(),rows=rows_(),settings=settings_();
-  return {people:publicPeople_(people),settings,days:Object.fromEntries(dates.map(d=>[d,calendarDay_(rows,date_(d),people)]))};
+  const people=people_(date_(dates[0])),rows=rows_(),settings=settings_(),lists={},days={};
+  for(const d of dates){
+   const list=peopleAt_(people.history,date_(d));
+   lists[list.revision]=publicPeople_(list);days[d]=calendarDay_(rows,d,list);
+  }
+  return {people:publicPeople_(people),head:people.head,lists,settings,days};
  });
 }
 function calendarEntries_(request){
@@ -1017,7 +1157,7 @@ function calendarEntries_(request){
   const clean=changes.map(({name,slot,value})=>{
    names_([name]);
    const key=slot+':'+name;
-   if(cells.has(key)||!['am','pm','call'].includes(slot)||(slot==='call'?value!==CALL_VALUE||!revision(expectedNextRevision):!CALENDAR_VALUES.includes(value)))throw new Error('Invalid calendar assignment.');
+   if(cells.has(key)||!['am','pm','call'].includes(slot)||(slot==='call'?![CALL_VALUE,''].includes(value)||!revision(expectedNextRevision):!CALENDAR_VALUES.includes(value)))throw new Error('Invalid calendar assignment.');
    cells.add(key);return {name,slot,value};
   });
   return {date,expectedRevision,expectedWeekRevision,expectedNextRevision,changes:clean};
@@ -1026,10 +1166,10 @@ function calendarEntries_(request){
 function importCalendarBatch(request,key){
  const email=linkIdentity_(key);
  return locked_(()=>{
-  const entries=calendarEntries_(request),people=people_(),conflict={ok:false,conflict:true};
-  if(request.expectedPeopleRevision!==people.revision)return {...conflict,peopleConflict:true};
+  const entries=calendarEntries_(request),{head,history}=people_(),conflict={ok:false,conflict:true};
+  if(request.expectedPeopleRevision!==head)return {...conflict,peopleConflict:true};
   const sh=sheet_(),rows=rowsFrom_(sh),digest=v=>digestGrid_(v).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
-  const prefix='ci_'+digest(request.batchId)+'_',signature=digest([people.revision,entries]);
+  const prefix='ci_'+digest(request.batchId)+'_',signature=digest([head,entries]);
   const rid=date=>prefix+signature+'_'+date.replace(/-/g,'');
   const previous=rows.filter(r=>r[4].startsWith(prefix));
   if(previous.length){
@@ -1039,7 +1179,7 @@ function importCalendarBatch(request,key){
   }
   const pending=[],stamp=new Date().toISOString(),post=new Set();
   for(const {date,expectedRevision,expectedWeekRevision,expectedNextRevision,changes} of entries){
-   const day=calendarDay_(rows,date,people),r=day.record;
+   const people=peopleAt_(history,date),day=calendarDay_(rows,date,people),r=day.record;
    if(r.revision!==expectedRevision)return {...conflict,date};
    if((expectedWeekRevision??0)!==day.weekRevision)return {...conflict,date,weekConflict:true};
    const duties=duties_(r.duties),calls=(r.overnightCalls||[]).slice(),sources=pruneCallSources_({...r.cellSources},people);
@@ -1054,6 +1194,12 @@ function importCalendarBatch(request,key){
     }else if(callers.has(name)&&!both)return {...conflict,date,protected:true};
    }
    for(const {name,slot,value} of changes){
+    // 新名單換了當晚的 Call。取消前已由使用者逐項確認。
+    if(slot==='call'&&!value){
+     if(!calls.includes(name)||expectedNextRevision!==day.nextRevision)return {...conflict,date};
+     calls.splice(calls.indexOf(name),1);delete sources[slot+':'+name];
+     continue;
+    }
     if(!people.names.includes(name)||(people.inactive||[]).includes(name)||!Object.prototype.hasOwnProperty.call(duties,name))throw new Error('Invalid calendar member.');
     const key=slot+':'+name,current=cellValue_(duties,calls,slot,name);
     if(current===value||sources[key]?.manualOverride||current&&!defaultOpd_(date,slot,current)&&sources[key]?.source!=='calendar'||
@@ -1065,7 +1211,7 @@ function importCalendarBatch(request,key){
     sources[key]={source:'calendar',hash:sourceHash_(slot,name,value)};
    }
    for(const {name,value} of changes)if(value==='Day call'&&!duties[name].every(x=>x==='Day call'))throw new Error('Day call requires both periods.');
-   const payload=rosterPayload_(duties,r.template||'',r.weekCall,calls,r.weekendMeta,sources);
+   const payload=rosterPayload_(duties,r.template||'',r.weekCall,calls,r.weekendMeta,sources,r.exceptions);
    const row=[date,String(r.revision+1),stamp,email,rid(date),payload,'import'];
    fromRow_(row);pending.push(row);
   }
@@ -1084,13 +1230,13 @@ function getRoster(date,key) {
     const rows=rows_(),row=latestRow_(rows,date);
     // 已存日期自帶名單。共用名單損壞時仍可讀回舊表，新日期則必須有有效名單。
     let people;
-    try{people=people_();}catch(e){if(!row)throw e;}
+    try{people=people_(date);}catch(e){if(!row)throw e;}
     let anchorDate=DEFAULT_ANCHOR;
     try{anchorDate=settings_().teamCallAnchor;}catch(e){/* 設定損壞時仍可查閱日表。 */}
-    return {anchorDate,weekend:isWeekend_(date)?weekendCycle_(date,anchorDate):null,peopleRevision:people?.revision,record:row?fromRow_(row):empty_(date,people),week:weekFor_(rows,date),postCall:postCallFor_(rows,date),dates:dates_(rows),lastBackup:properties_().getProperty('DUTY_LAST_BACKUP')||''};});
+    return {anchorDate,weekend:isWeekend_(date)?weekendCycle_(date,anchorDate):null,peopleRevision:people?.revision,...(people?{people:publicPeople_(people)}:{}),record:row?fromRow_(row):empty_(date,people),week:weekFor_(rows,date,people),postCall:postCallFor_(rows,date,people),dates:dates_(rows),lastBackup:properties_().getProperty('DUTY_LAST_BACKUP')||''};});
 }
 // Caller holds the script lock. The same implementation is used in isolated tests.
-function saveToSheet_(request,email,sh,people=people_()) {
+function saveToSheet_(request,email,sh,people=people_(request?.date)) {
   if (!request || typeof request!=='object') throw new Error('Invalid save request.');
   const date=date_(request.date), data=duties_(request.duties);
   if(request.template!==undefined)template_(request.template,date);
@@ -1103,7 +1249,7 @@ function saveToSheet_(request,email,sh,people=people_()) {
   if(expectedPeopleRevision!==undefined&&(!Number.isSafeInteger(expectedPeopleRevision)||expectedPeopleRevision<0))throw new Error('Invalid people revision.');
   const peopleRevision=people.revision;
   const rows=rowsFrom_(sh), currentRow=latestRow_(rows,date), current=currentRow?fromRow_(currentRow):empty_(date,people);
-  const week=weekFor_(rows,date),postCall=postCallFor_(rows,date);
+  const week=weekFor_(rows,date,people),postCall=postCallFor_(rows,date,people);
   const activeNames=people.names.filter(n=>!(people.inactive||[]).includes(n));
   if(current.revision===0&&((expectedPeopleRevision!==undefined&&expectedPeopleRevision!==peopleRevision)||
      JSON.stringify(Object.keys(data))!==JSON.stringify(activeNames))){
@@ -1118,7 +1264,9 @@ function saveToSheet_(request,email,sh,people=people_()) {
   if(expectedPreviousPeople!==null?JSON.stringify(expectedPreviousPeople.slice().sort())!==JSON.stringify(postCall.people.slice().sort()):(request.expectedPreviousRevision===undefined?postCall.people.length?0:postCall.revision:request.expectedPreviousRevision)!==postCall.revision)return {ok:false,conflict:true,peopleRevision,week,postCall,record:current};
   const duplicate=rows.find(r=>r[4]===request.requestId);
   const inherited=duplicate?fromRow_(duplicate):current;
-  const template=template_(request.template===undefined?inherited.template:request.template,date),overnightCalls=overnightCalls_(request.overnightCalls===undefined?inherited.overnightCalls:request.overnightCalls),payload=rosterPayload_(data,template,inherited.weekCall,overnightCalls,dailyWeekendMeta_(date,data,inherited,people),duplicate?inherited.cellSources:editedSources_(inherited,data,overnightCalls,people));
+  const template=template_(request.template===undefined?inherited.template:request.template,date),overnightCalls=overnightCalls_(request.overnightCalls===undefined?inherited.overnightCalls:request.overnightCalls),exceptions=liveExceptions_(request.exceptions===undefined?inherited.exceptions:exceptions_(request.exceptions),week,postCall),payload=rosterPayload_(data,template,inherited.weekCall,overnightCalls,dailyWeekendMeta_(date,data,inherited,people),duplicate?inherited.cellSources:editedSources_(inherited,data,overnightCalls,people),exceptions);
+  // 剛取消或還原例外的那一次儲存，可同時改動該格。
+  const fixed=(kind,name)=>!released_({exceptions},kind,name)&&!released_(current,kind,name);
   for(const person of overnightCalls)if(!(inherited.overnightCalls||[]).includes(person)&&(!people.names.includes(person)||(people.inactive||[]).includes(person)))throw new Error('Choose an active team member for overnight call.');
   if (duplicate) {
     if (duplicate[0]!==date || duplicate[3]!==email || duplicate[5]!==payload || Number(duplicate[1])-1!==request.expectedRevision || duplicate[6]!==action) throw new Error('Save identifier mismatch. No records changed.');
@@ -1128,8 +1276,8 @@ function saveToSheet_(request,email,sh,people=people_()) {
     return {ok:true,record:fromRow_(duplicate),peopleRevision,week,postCall,dates:dates_(rows),replayed:true};
   }
   if (current.revision!==request.expectedRevision) return {ok:false,conflict:true,peopleRevision,week,postCall,record:current};
-  if(week.person&&data[week.person]&&current.duties[week.person]&&JSON.stringify(data[week.person])!==JSON.stringify(current.duties[week.person]))throw new Error('Day call covers both periods. Change the weekly setting first.');
-  for(const person of postCall.people)if(data[person]&&current.duties[person]&&data[person][1]!==current.duties[person][1])throw new Error('PM is Post call off from the previous overnight call.');
+  if(week.person&&fixed('day',week.person)&&data[week.person]&&current.duties[week.person]&&JSON.stringify(data[week.person])!==JSON.stringify(current.duties[week.person]))throw new Error('Day call covers both periods. Change the weekly setting first.');
+  for(const person of postCall.people)if(fixed('post',person)&&data[person]&&current.duties[person]&&data[person][1]!==current.duties[person][1])throw new Error('PM is Post call off from the previous overnight call.');
   if(current.revision && JSON.stringify(Object.keys(data))!==JSON.stringify(Object.keys(current.duties)))throw new Error('The names and order of a saved date cannot be changed.');
   const updated=new Date().toISOString(), revision=current.revision+1;
   const row=[date,String(revision),updated,email,request.requestId,payload,action];
@@ -1151,14 +1299,16 @@ function saveWeekCall(request,key){
  const date=date_(request.date);if(monday_(date)!==date||typeof request.person!=='string'||!Number.isSafeInteger(request.expectedRevision)||request.expectedRevision<0||typeof request.requestId!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(request.requestId))throw new Error('Invalid weekly request.');
  if(request.person)names_([request.person]);
  return locked_(()=>{
-  const sh=sheet_(),rows=rowsFrom_(sh),week=weekFor_(rows,date),prior=rows.find(r=>r[4]===request.requestId);
+  const people=people_(date),sh=sheet_(),rows=rowsFrom_(sh),week=weekFor_(rows,date,people),prior=rows.find(r=>r[4]===request.requestId);
   if(prior){const old=fromRow_(prior);if(prior[0]!==date||prior[3]!==email||prior[6]!=='week-call'||old.weekCall?.revision!==request.expectedRevision+1||old.weekCall?.person!==request.person)throw new Error('Save identifier mismatch.');return {ok:week.revision===old.weekCall.revision,conflict:week.revision!==old.weekCall.revision,replayed:true,week};}
   if(week.revision!==request.expectedRevision)return {ok:false,conflict:true,week};
-  const people=people_();if(request.person&&(!people.names.includes(request.person)||(people.inactive||[]).includes(request.person)))throw new Error('Choose an active team member.');
+  // 名單可在週中更換。只要當週任何一天在名單上，便可選為 Day call。
+  const inWeek=[0,1,2,3,4].some(i=>{const p=peopleAt_(people.history,new Date(Date.parse(date+'T00:00:00Z')+86400000*i).toISOString().slice(0,10));return p.names.includes(request.person)&&!(p.inactive||[]).includes(request.person);});
+  if(request.person&&!inWeek)throw new Error('Choose an active team member.');
   const oldRow=latestRow_(rows,date),current=oldRow?fromRow_(oldRow):empty_(date,people);
   const next={revision:week.revision+1,person:request.person};
   const sources=current.cellSources&&pruneCallSources_({...current.cellSources},people);
-  const row=[date,String(current.revision+1),new Date().toISOString(),email,request.requestId,rosterPayload_(current.duties,current.template||'',next,current.overnightCalls,current.weekendMeta,sources),'week-call'];
+  const row=[date,String(current.revision+1),new Date().toISOString(),email,request.requestId,rosterPayload_(current.duties,current.template||'',next,current.overnightCalls,current.weekendMeta,sources,current.exceptions),'week-call'];
   if(rows.length+1>80000)throw new Error('Archive full.');
   fromRow_(row);
   const pos=sh.getLastRow()+1;ensureRows_(sh,pos);const range=sh.getRange(pos,1,1,HEADER.length);writePlainGrid_(range,[row]);SpreadsheetApp.flush();
@@ -1493,14 +1643,15 @@ function monthDates_(month){
  return dates;
 }
 function weekendSummary_(month,people,settings,rows){
- const eligible=pool_(people),today=Utilities.formatDate(new Date(),TZ,'yyyy-MM-dd');
+ const at=date=>peopleAt_(people.history,date),dates=monthDates_(month),monthEnd=dates[dates.length-1];
+ const eligible=[...new Set(dates.flatMap(d=>pool_(at(d))))],today=today_();
  const latest=new Map(),stats=eligible.map(name=>({name,total:0,attended:0,planned:0,postCall:0,postCallAttended:0,postCallPlanned:0,lastDate:''}));
  const history=[],byName=new Map(stats.map(s=>[s.name,s]));
  for(const row of rows)if(!latest.has(row[0])||Number(latest.get(row[0])[1])<Number(row[1]))latest.set(row[0],row);
  const anchorDate=settings.teamCallAnchor;
  for(const [date,row] of latest){
   if(!isWeekend_(date))continue;
-  const cycle=weekendCycle_(date,anchorDate),meta=weekendState_(fromRow_(row),cycle),stat=byName.get(meta.specialist);
+  const cycle=weekendCycle_(date,anchorDate),meta=weekendState_(fromRow_(row),cycle),stat=byName.get(carry_(people.history,meta.specialist,date,monthEnd,true));
   if(!stat)continue;
   const done=date<today,post=done?meta.postTeamCall:cycle.postTeamCall;
   stat.total++;stat[done?'attended':'planned']++;
@@ -1508,14 +1659,14 @@ function weekendSummary_(month,people,settings,rows){
   if(date>stat.lastDate)stat.lastDate=date;
   if(!date.startsWith(month))history.push({date,name:stat.name,post});
  }
- const weekends=monthDates_(month).map(date=>{
-  const record=latest.has(date)?fromRow_(latest.get(date)):empty_(date,people);
+ const weekends=dates.map(date=>{
+  const record=latest.has(date)?fromRow_(latest.get(date)):empty_(date,at(date));
   const cycle=weekendCycle_(date,anchorDate),meta=weekendState_(record,cycle);
   const unavailable=eligible.map(name=>({name,reason:unavailableReason_(record.duties,name)})).filter(x=>x.reason);
   return {date,weekday:new Date(date+'T00:00:00Z').getUTCDay()===6?'六':'日',revision:record.revision,...cycle,
     assigned:meta.specialist,locked:meta.locked,source:meta.source,recordedPost:date<today?meta.postTeamCall:cycle.postTeamCall,unavailable};
  });
- return {summary:{month,anchorDate,today,eligible,stats,weekends,peopleRevision:people.revision,settingsRevision:settings.revision},history};
+ return {summary:{month,anchorDate,today,eligible,stats,weekends,peopleRevision:people.head,settingsRevision:settings.revision},history};
 }
 function getWeekendSummary(options,key){
  linkIdentity_(key);
@@ -1644,7 +1795,7 @@ function weekendPayload_(date,record,entry,postTeamCall,people){
   }else if(lines.some(weekendLine_))duties[name][0]=lines.filter(line=>!weekendLine_(line)).join('\n');
  }
  const meta=validateWeekendMeta_({specialist:entry.assigned,postTeamCall,source:entry.locked?'manual':'auto',locked:entry.locked},date,duties);
- return rosterPayload_(duties_(duties),record.template||'',record.weekCall,record.overnightCalls,meta,editedSources_(record,duties,record.overnightCalls,people));
+ return rosterPayload_(duties_(duties),record.template||'',record.weekCall,record.overnightCalls,meta,editedSources_(record,duties,record.overnightCalls,people),record.exceptions);
 }
 function saveWeekendPlan(request,key){
  const email=linkIdentity_(key);
@@ -1661,11 +1812,11 @@ function saveWeekendPlan(request,key){
  return locked_(()=>{
   const people=people_(),settings=settings_(),sh=sheet_(),rows=rowsFrom_(sh);
   const conflict={ok:false,conflict:true};
-  if(request.expectedPeopleRevision!==people.revision)return {...conflict,peopleConflict:true};
+  if(request.expectedPeopleRevision!==people.head)return {...conflict,peopleConflict:true};
   if((request.expectedSettingsRevision??0)!==settings.revision)return {...conflict,settingsConflict:true};
   const {summary}=weekendSummary_(request.month,people,settings,rows);
   const digest=value=>digestGrid_(value).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
-  const prefix='wk_'+digest(request.batchId)+'_',signature=digest([people.revision,settings.revision,entries]);
+  const prefix='wk_'+digest(request.batchId)+'_',signature=digest([people.head,settings.revision,entries]);
   const previous=rows.filter(r=>r[4].startsWith(prefix));
   const rid=date=>prefix+signature+'_'+date.replace(/-/g,'');
   if(previous.some(r=>!entries.some(d=>d.date===r[0]&&rid(d.date)===r[4])))throw new Error('Batch identifier mismatch.');
@@ -1679,8 +1830,8 @@ function saveWeekendPlan(request,key){
    if(d.assigned===assigned&&d.locked===locked)continue;
    if(previous.length||d.locked&&!entry.unlock)return {...conflict,date};
    if(!canAssign_(summary.eligible,d,assigned))throw new Error('Specialist unavailable on '+date);
-   const row=latestRow_(rows,date),record=row?fromRow_(row):empty_(date,people);
-   const payload=weekendPayload_(date,record,entry,d.assigned===assigned?d.recordedPost:d.postTeamCall,people);
+   const list=peopleAt_(people.history,date),row=latestRow_(rows,date),record=row?fromRow_(row):empty_(date,list);
+   const payload=weekendPayload_(date,record,entry,d.assigned===assigned?d.recordedPost:d.postTeamCall,list);
    const next=[date,String(d.revision+1),stamp,email,rid(date),payload,'edit'];
    fromRow_(next);pending.push(next);
   }
@@ -1723,7 +1874,6 @@ function saveWeekendPlan(request,key){
     expectedPeopleRevision: todayRoster.peopleRevision,
     requestId: 'demo-seed-today-0001',
     duties: d,
-    overnightCalls: ['Harry'],
     action: 'edit'
   }, demoKey);
 
@@ -1759,11 +1909,12 @@ const TEMPLATE_LABELS={mon:'星期一',tue:'星期二',wed:'星期三',thu:'星�
 const OPTIONAL_DUTIES=['pm WR','On leave','Post call off','If ERCP'];
 let selectedTemplate='',rosterFilter='all',rosterPage=0,pageSize='overview';
 const templateValue=()=>selectedTemplate.startsWith('fri-')?selectedTemplate:'';
-const sameRecord=(a,b)=>!!a&&!!b&&JSON.stringify(a.duties)===JSON.stringify(b.duties)&&(a.template||'')===(b.template||'')&&JSON.stringify(a.overnightCalls||[])===JSON.stringify(b.overnightCalls||[]);
+const sameRecord=(a,b)=>!!a&&!!b&&JSON.stringify(a.duties)===JSON.stringify(b.duties)&&(a.template||'')===(b.template||'')&&JSON.stringify(a.overnightCalls||[])===JSON.stringify(b.overnightCalls||[])&&JSON.stringify(exceptionLists(a.exceptions))===JSON.stringify(exceptionLists(b.exceptions));
+const exceptionLists=e=>({day:[...(e?.day||[])],post:[...(e?.post||[])]});
 let selectedOvernight=[];
 const overnightValue=()=>selectedOvernight.slice();
-const draftMatches=r=>sameRecord({duties:values(),template:templateValue(),overnightCalls:overnightValue()},r);
-const undoSnapshot=()=>({duties:clone(values()),overnightCalls:overnightValue()});
+const draftMatches=r=>sameRecord({duties:values(),template:templateValue(),overnightCalls:overnightValue(),exceptions:S.exceptions},r);
+const undoSnapshot=()=>({duties:clone(values()),overnightCalls:overnightValue(),exceptions:exceptionLists(S.exceptions)});
 let activePeople=[],weekendPool=[];
 const eligibleNames=p=>p.weekendEligible??p.names.filter(n=>['Phillip','Jennifer','Donald'].includes(n));
 function weekendCoverage(){
@@ -1896,7 +2047,7 @@ $('cell-close').onclick=()=>{$('cell-dialog').close();if(zoomTarget)zoomTarget.s
 $('cell-dialog').onclose=()=>{zoomTarget=null;updateFilter();};
 $('cell-editor').oninput=()=>{if(!zoomTarget||!canEdit()||lockedField(zoomTarget))return;if(zoomSnapshot){S.undo.push(zoomSnapshot);if(S.undo.length>20)S.undo.shift();zoomSnapshot=null;}zoomTarget.value=$('cell-editor').value;fit(zoomTarget);changed();};
 const W={busy:false,req:null,error:false};
-const S={peopleRevision:undefined,peopleConflict:false,postCall:{revision:0,people:[]},conflictPost:null,week:{date:'',revision:0,person:'',available:false},conflictWeek:null,date:'',target:'',record:null,dates:[],phase:'loading',dirty:false,req:null,inflight:null,timer:null,pastEditing:false,undo:[],conflict:null,loadError:false,importing:false,backup:'',previewing:false};
+const S={exceptions:{day:[],post:[]},peopleHead:0,peopleRevision:undefined,peopleConflict:false,postCall:{revision:0,people:[]},conflictPost:null,week:{date:'',revision:0,person:'',available:false},conflictWeek:null,date:'',target:'',record:null,dates:[],phase:'loading',dirty:false,req:null,inflight:null,timer:null,pastEditing:false,undo:[],conflict:null,loadError:false,importing:false,backup:'',previewing:false};
 let privateKey='',previewFile=null,focusSnapshot=null,loadSequence=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
 const nowDate=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
@@ -1921,8 +2072,10 @@ const when=t=>new Intl.DateTimeFormat('zh-HK',{hour:'2-digit',minute:'2-digit',h
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!d.startsWith('0000-')&&Number.isFinite(new Date(d+'T00:00:00Z').getTime())&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
 const requestId=()=>{const bytes=new Uint8Array(20);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');};
 let leaveButtons=[],fields=[],all=[],baseNames=[],rawCallPair=['',''],rawDutySnapshot={};
-const isCaller=n=>!!S.week.available&&n===S.week.person;
-const isPostCaller=n=>S.postCall.people.includes(n);
+const isCaller=n=>!!n&&!!S.week.available&&n===S.week.person&&!S.exceptions.day.includes(n);
+const isPostCaller=n=>S.postCall.people.includes(n)&&!S.exceptions.post.includes(n);
+// 由其他日子的 Call 帶入的格不能直接輸入，但可點選更改來源。
+const fixableCell=(i,j)=>isCaller(NAMES[i])||(j===1&&isPostCaller(NAMES[i]));
 const lockedField=el=>{const n=NAMES[Number(el.closest('tr')?.dataset.personIndex)];return isCaller(n)||!baseNames.includes(n)||(isPostCaller(n)&&fields[NAMES.indexOf(n)]?.[1]===el);};
 function weekFallback(date){const d=new Date(date+'T12:00:00Z'),day=d.getUTCDay();d.setUTCDate(d.getUTCDate()-(day+6)%7);return {date:d.toISOString().slice(0,10),revision:0,person:'',available:day>=1&&day<=5};}
 function setupWeekChoices(people){
@@ -1963,7 +2116,8 @@ $('week-call-recover').onclick=async()=>{
 };
 function renderFields(duties){
  closeEditor();assigning=null;
- baseNames=Object.keys(duties);NAMES=baseNames.slice();if(S.week.person&&S.week.available&&!NAMES.includes(S.week.person))NAMES.push(S.week.person);for(const name of S.postCall.people)if(!NAMES.includes(name))NAMES.push(name);$('rows').replaceChildren();leaveButtons=[];
+ const {day,post}=exceptionLists(S.record.exceptions);S.exceptions={day:day.filter(n=>n===S.week.person),post:post.filter(n=>S.postCall.people.includes(n))};
+ baseNames=Object.keys(duties);NAMES=baseNames.slice();for(const name of [S.week.person,...S.postCall.people])if((isCaller(name)||isPostCaller(name))&&!NAMES.includes(name))NAMES.push(name);$('rows').replaceChildren();leaveButtons=[];
  fields=NAMES.map((name,i)=>['上午','下午'].map((period,j)=>{
   const row=$('rows').insertRow();row.dataset.personIndex=String(i);
   if(j===0){const th=document.createElement('th');th.scope='rowgroup';th.rowSpan=2;th.className='name-cell';th.textContent=name;row.append(th);}
@@ -2033,6 +2187,7 @@ function exitOverviewAction(){
  if(editTarget||assigning){closeEditor();assigning=null;update();}
 }
 function openCell(field,i,j){
+ if(canEdit()&&!assigning&&fixableCell(i,j)){openCallFix(i,j);return;}
  if(!canEdit()||lockedField(field))return;
  dismissToast();say('');
  if(assigning){
@@ -2044,10 +2199,16 @@ function openCell(field,i,j){
  $('editor-title').textContent=NAMES[i]+' · '+(j?'下午':'上午');
  for(const b of $('editor-period').children){
   const slot=Number(b.dataset.slot),target=fields[i][slot];
-  b.disabled=lockedField(target);
+  b.disabled=lockedField(target)&&!fixableCell(i,slot);
   b.setAttribute('aria-pressed',String(slot===j));
   b.onclick=()=>openCell(target,i,slot);
  }
+ const kind=S.exceptions.day.includes(NAMES[i])?'day':j&&S.exceptions.post.includes(NAMES[i])?'post':'',restore=$('editor-restore');
+ restore.hidden=!kind;restore.textContent='恢復 '+(kind==='day'?'Day call':'Post call off');
+ restore.onclick=()=>{
+  if(!canEdit()||editTarget!==field)return;
+  closeEditor();setException(kind,NAMES[i],false);changed();showEdit(field);
+ };
  $('editor-dock').scrollTop=0;
  $('editor-dock').hidden=false;document.body.classList.add('editing');positionEditor();
  $('current-duties').scrollLeft=0;
@@ -2149,14 +2310,15 @@ function updateOverview(coverage){
   const state=assigning?availability(field,i,j):'';
   button.dataset.state=state;
   button.dataset.kind=({'day call':'day','post call off':'off','weekend am':'weekend'})[normalizeDuty(value)]||'';
-  button.disabled=!canEdit()||lockedField(field)||state==='unavailable';
+  const fix=!assigning&&fixableCell(i,j);button.dataset.fix=String(fix);
+  button.disabled=!canEdit()||(lockedField(field)&&!fix)||state==='unavailable';
   button.setAttribute('aria-pressed',String(field===editTarget));
   const flag=({free:'可派',busy:'已有 '+value+'，點選另加 '+assigning,unavailable:'不可派'})[state]||'';
   const text=document.createElement('span');text.className='cell-text';text.textContent=state==='busy'?'':value||(!state?'＋ 填寫':'');
   text.classList.toggle('mixed-leave',isLeave(value)&&value.split('\n').some(x=>x.trim()&&!isLeave(x)));
   button.replaceChildren(text);
   if(flag){const badge=document.createElement('small');badge.textContent=flag;button.append(badge);}
-  button.setAttribute('aria-label',[NAMES[i],j?'PM':'AM',value||'未填',flag].join(' ').trim());
+  button.setAttribute('aria-label',[NAMES[i],j?'PM':'AM',value||'未填',fix?'點選更改':flag].join(' ').trim());
  }));
  if(editTarget)updateEditor(missing);
 }
@@ -2296,8 +2458,8 @@ function errorState(error,loading=false){
 }
 async function load(d){
  if(!validDate(d)){say('請選擇有效日期。',true);return false;}
- const sequence=++loadSequence;rosterFilter='all';rosterPage=0;S.target=d;S.phase='loading';S.loadError=false;$('table-section').hidden=true;$('date').value=d;$('full-date').textContent=fullDate(d);$('duty-title').textContent=dutyTitle(d);document.title=dutyTitle(d);status('正在載入…','busy');update();
- try{const [response,people]=await Promise.all([rpc('getRoster',d),rpc('getPeople')]);if(sequence!==loadSequence)return false;S.date=d;S.weekend=response.weekend;weekAnchor=validDate(response.anchorDate)?response.anchorDate:'';S.record=response.record;S.peopleRevision=response.peopleRevision;S.peopleConflict=false;S.week=response.week||weekFallback(d);S.postCall=response.postCall||{revision:0,people:[]};setupWeekChoices(people);nameColors=people.colors||{};S.dates=response.dates;S.backup=response.lastBackup;S.phase='ready';S.dirty=false;S.req=null;S.conflict=null;S.pastEditing=false;S.undo=[];focusSnapshot=null;renderFields(S.record.duties);$('table-section').hidden=false;all.forEach(fit);$('table-caption').textContent='值班表：'+fullDate(d);rebuildDates();savedStatus();say('');update();return true;}catch(e){if(sequence===loadSequence)errorState(e,true);return false;}
+ const sequence=++loadSequence;rosterFilter='all';rosterPage=0;S.target=d;S.phase='loading';S.loadError=false;$('table-section').hidden=true;$('date').value=d;$('full-date').textContent=fullDate(d);$('duty-title').textContent=dutyTitle(d);document.title=dutyTitle(d)+' 試玩版';status('正在載入…','busy');update();
+ try{const response=await rpc('getRoster',d);if(sequence!==loadSequence)return false;const people=response.people;S.peopleHead=people.head??people.revision;S.date=d;S.weekend=response.weekend;weekAnchor=validDate(response.anchorDate)?response.anchorDate:'';S.record=response.record;S.peopleRevision=response.peopleRevision;S.peopleConflict=false;S.week=response.week||weekFallback(d);S.postCall=response.postCall||{revision:0,people:[]};setupWeekChoices(people);nameColors=people.colors||{};S.dates=response.dates;S.backup=response.lastBackup;S.phase='ready';S.dirty=false;S.req=null;S.conflict=null;S.pastEditing=false;S.undo=[];focusSnapshot=null;renderFields(S.record.duties);$('table-section').hidden=false;all.forEach(fit);$('table-caption').textContent='值班表：'+fullDate(d);rebuildDates();savedStatus();say('');update();return true;}catch(e){if(sequence===loadSequence)errorState(e,true);return false;}
 }
 function changed(action='edit'){
  dismissToast();
@@ -2322,7 +2484,7 @@ async function save(){
  if(S.inflight)return S.inflight;
  if(W.req||W.busy||S.phase==='conflict'||S.phase==='loading'||S.importing)return false;
  if(!S.dirty&&!S.req){savedStatus();return true;}
- if(!S.req)S.req={date:S.date,expectedRevision:S.record.revision,expectedPeopleRevision:S.peopleRevision,expectedWeekRevision:S.week.revision,expectedPreviousRevision:S.postCall.revision,expectedPreviousPeople:[...S.postCall.people],requestId:requestId(),duties:clone(values()),template:templateValue(),overnightCalls:overnightValue(),action:S.nextAction||'edit'};
+ if(!S.req)S.req={date:S.date,expectedRevision:S.record.revision,expectedPeopleRevision:S.peopleRevision,expectedWeekRevision:S.week.revision,expectedPreviousRevision:S.postCall.revision,expectedPreviousPeople:[...S.postCall.people],requestId:requestId(),duties:clone(values()),template:templateValue(),overnightCalls:overnightValue(),exceptions:exceptionLists(S.exceptions),action:S.nextAction||'edit'};
  S.phase='saving';clearTimeout(S.timer);status('正在儲存…','busy');update();
  S.inflight=(async()=>{try{
   const response=await rpc('saveRoster',S.req);
@@ -2338,7 +2500,7 @@ $('retry').onclick=()=>S.loadError?load(S.target):save();
 $('recover-edit').onclick=async()=>{
  if(S.inflight||S.loadError||S.phase!=='error')return;
  const b=$('recover-edit');b.disabled=true;
- try{const [r,people]=await Promise.all([rpc('getRoster',S.date),rpc('getPeople')]),remote=r.record;setupWeekChoices(people);
+ try{const r=await rpc('getRoster',S.date),people=r.people,remote=r.record;setupWeekChoices(people);
   if(peopleChanged(r)||!samePostPeople(r.postCall,S.postCall)||(r.week?.revision||0)!==S.week.revision||(remote.revision!==S.record.revision&&!sameRecord(remote,S.req))){showConflict(r);return;}
   S.record=remote;S.postCall=r.postCall||S.postCall;S.req=null;S.validation=false;S.phase='ready';S.dirty=!draftMatches(remote);S.dates=r.dates;rebuildDates();status(S.dirty?'草稿保留，可繼續修改；修改後再儲存':'已核對雲端，內容已儲存',S.dirty?'busy':'saved');update();
  }catch(e){say('暫時未能核對雲端。草稿仍保留，請保持此頁開啟。',true);}finally{b.disabled=false;}
@@ -2346,6 +2508,7 @@ $('recover-edit').onclick=async()=>{
 $('edit-past').onclick=async()=>{if(S.pastEditing&&!await flush())return;S.pastEditing=!S.pastEditing;update();say(S.pastEditing?'現在可以修改 '+fullDate(S.date)+'。':'修改完成。');};
 function bindFields(){all.forEach((el,i)=>{
  el.addEventListener('focus',()=>{focusSnapshot=JSON.stringify(undoSnapshot());});
+ el.addEventListener('click',()=>{if(canEdit()&&fixableCell(Math.floor(i/2),i%2))openCallFix(Math.floor(i/2),i%2);});
  el.addEventListener('input',()=>{if(focusSnapshot){S.undo.push(JSON.parse(focusSnapshot));if(S.undo.length>20)S.undo.shift();focusSnapshot=null;}fit(el);changed();});
  
 });}
@@ -2376,6 +2539,97 @@ async function selectDuty(field,select){
  if(!canEdit()||S.date!==date||field.value!==previous){update();return;}
  if(previous){S.undo.push(undoSnapshot());if(S.undo.length>20)S.undo.shift();focusSnapshot=null;field.value='';changed();showEdit(field);}else update();
 }
+// Post call off 跟隨前一晚的 Call，每週 Day call 跟隨星期一的設定。這裏可改原來的人選，或只取消這一天。
+const F={kind:'',name:'',field:null,prev:null,req:null,busy:false};
+function setException(kind,name,on){
+ const duties=values();S.undo.push(undoSnapshot());if(S.undo.length>20)S.undo.shift();focusSnapshot=null;
+ S.exceptions[kind]=on?[...S.exceptions[kind],name]:S.exceptions[kind].filter(n=>n!==name);
+ setValues(duties);
+}
+function callFixControls(message){
+ const who=$('call-fix-person').value,frozen=F.busy||!!F.req;
+ $('call-fix-person').disabled=frozen||F.kind==='post'&&!F.prev;$('call-fix-other').disabled=frozen;$('call-fix-close').disabled=F.busy;
+ $('call-fix-save').disabled=F.busy||!who;
+ $('call-fix-save').textContent=F.req&&!F.busy?'再試儲存':!who?'請先選擇':who==='-'?(F.kind==='post'?'取消 '+F.name+' 當晚的 Call':'這天不設 Day call'):'改由 '+who.slice(1)+' 當值';
+ if(message!==undefined)$('call-fix-state').textContent=message;
+}
+async function loadCallFix(message=''){
+ F.busy=true;F.prev=null;F.req=null;$('call-fix-person').replaceChildren(new Option('請選擇',''));callFixControls('正在載入當晚安排…');
+ try{
+  const r=await rpc('getRoster',S.postCall.date),callers=r.record.overnightCalls||[];
+  F.raw=callers.includes(F.name)?F.name:(S.postCall.callers||[])[S.postCall.people.indexOf(F.name)];
+  if(!callers.includes(F.raw))throw new Error('Changed');
+  const select=$('call-fix-person');
+  for(const n of r.people.names)if(!r.people.inactive.includes(n)&&!callers.includes(n))select.add(new Option(n+(r.record.duties[n]?.some(isLeave)?'（當日請假）':''),'='+n));
+  select.add(new Option('沒有人代替','-'));F.prev=r;message=message||'';
+ }catch(e){message='未能載入當晚安排，請返回後再試。';}
+ F.busy=false;callFixControls(message);
+}
+async function openCallFix(i,j){
+ const name=NAMES[i],kind=isCaller(name)?'day':'post';
+ exitOverviewAction();
+ if($('call-fix').open||!await flush())return;
+ if(!canEdit()||NAMES[i]!==name||!fixableCell(i,j))return;
+ Object.assign(F,{kind,name,field:fields[i][j],prev:null,req:null,busy:false});
+ const select=$('call-fix-person'),night=monthDay(S.postCall.date)+'晚';
+ $('call-fix-title').textContent=name+' · '+(kind==='day'?'Day call':'Post call off');
+ $('call-fix-reason').textContent=kind==='day'?'本週一至五由 '+name+' 負責 Day call。':night+'的 Overnight call 是 '+name+'，所以 '+monthDay(S.date)+'下午是 Post call off。';
+ $('call-fix-label').textContent=kind==='day'?'只改 '+monthDay(S.date)+'，由誰負責？':night+'實際由誰當值？';
+ $('call-fix-other').textContent=kind==='day'?'改整個星期的人選':name+' 有當值，但這天下午照常上班';
+ $('call-fix-other').hidden=kind==='post'&&!baseNames.includes(name);
+ select.replaceChildren(new Option('請選擇',''));
+ callFixControls('');$('call-fix').showModal();
+ if(kind==='post'){await loadCallFix();return;}
+ baseNames.forEach(n=>{
+  if(n===name)return;
+  const pair=fields[NAMES.indexOf(n)],reason=pair.some(f=>isLeave(f.value))?'請假':isPostCaller(n)?'Post call off':'';
+  const option=new Option(n+(reason?'（'+reason+'）':''),'='+n);option.disabled=!!reason;select.add(option);
+ });
+ select.add(new Option('這天沒有 Day call','-'));callFixControls();
+}
+$('call-fix-person').onchange=()=>callFixControls('');
+async function closeCallFix(){
+ if(F.busy)return;
+ const pending=!!F.req;
+ if(pending&&!await ask('更改尚未確認','離開後會重新載入，請核對當值安排。','離開'))return;
+ F.req=null;$('call-fix').close();if(pending)await load(S.date);
+}
+$('call-fix-close').onclick=closeCallFix;$('call-fix').oncancel=e=>{e.preventDefault();closeCallFix();};
+$('call-fix-save').onclick=async()=>{
+ const who=$('call-fix-person').value,other=who.slice(1);
+ if(F.busy||!who)return;
+ if(F.kind==='day'){
+  $('call-fix').close();if(!canEdit())return;
+  setException('day',F.name,true);
+  if(who!=='-')for(const field of fields[NAMES.indexOf(other)]){
+   if(!field.value.split('\n').some(line=>normalizeDuty(line)==='day call'))field.value=[field.value.trim(),'Day call'].filter(Boolean).join('\n');
+  }
+  const absent=!baseNames.includes(F.name);
+  changed();showEdit(F.field);
+  if(absent&&await flush())await load(S.date);
+  return;
+ }
+ if(!F.req){
+  const r=F.prev;
+  F.req={date:S.postCall.date,duties:r.record.duties,template:r.record.template||'',expectedRevision:r.record.revision,expectedPeopleRevision:r.peopleRevision,expectedWeekRevision:r.week.revision,expectedPreviousRevision:r.postCall.revision,expectedPreviousPeople:r.postCall.people,requestId:requestId(),action:'edit',
+   overnightCalls:r.record.overnightCalls.flatMap(n=>n!==F.raw?[n]:who==='-'?[]:[other])};
+ }
+ F.busy=true;callFixControls('正在儲存…');
+ try{
+  const r=await rpc('saveRoster',F.req);F.req=null;F.busy=false;
+  if(!r.ok){await loadCallFix('這晚的安排剛被修改，請重新選擇。');return;}
+  const night=monthDay(S.postCall.date)+'晚';
+  $('call-fix').close();
+  if(await load(S.date))say(who==='-'?'已取消 '+F.name+' '+night+'的 Overnight call。':night+'已改由 '+other+' 當值，Post call off 已跟隨更新。');
+ }catch(e){F.busy=false;callFixControls('儲存尚未確認，請按「再試儲存」。');}
+};
+$('call-fix-other').onclick=()=>{
+ if(F.busy||F.req)return;
+ $('call-fix').close();
+ if(F.kind==='day'){$('setup-open').click();$('week-call-label').scrollIntoView({block:'center'});$('week-call').focus({preventScroll:true});return;}
+ if(!canEdit())return;
+ setException('post',F.name,true);changed();showEdit(F.field);
+};
 function updateLeaveChoices(){
  const select=$('leave-slot'),prior=select.value;
  select.replaceChildren(new Option('選擇醫生及時段',''));
@@ -2407,22 +2661,25 @@ $('undo').onclick=async()=>{
  for(const name of baseNames)for(const [slot,label] of ['上午 AM','下午 PM'].entries()){
   if(current[name][slot]!==previous.duties[name][slot])changes.push(name+' · '+label);
  }
+ for(const [kind,label] of [['day','Day call'],['post','Post call off']])for(const name of new Set([...S.exceptions[kind],...previous.exceptions[kind]])){
+  if(S.exceptions[kind].includes(name)!==previous.exceptions[kind].includes(name))changes.push(name+' · '+label);
+ }
  const nights=overnightValue();
  for(const name of new Set([...nights,...previous.overnightCalls])){
   if(nights.includes(name)!==previous.overnightCalls.includes(name))changes.push(name+' · Overnight call');
  }
  if(!await ask('復原？',monthDay(S.date)+'　'+changes.join('、')+'\n會回復修改前的安排。','復原'))return;
  if(!canEdit()||previous!==S.undo.at(-1))return;
- S.undo.pop();setValues(previous.duties);setupOvernightChoices(previous.overnightCalls);focusSnapshot=null;changed();
+ S.undo.pop();S.exceptions=exceptionLists(previous.exceptions);setValues(previous.duties);setupOvernightChoices(previous.overnightCalls);focusSnapshot=null;changed();
 };
 $('use-other').onclick=async()=>{if(await (S.peopleConflict?ask('載入最新名單？','確認後會放棄這天的未儲存草稿，並重新載入值班表。','載入最新名單'):ask('查看對方的修改？','這會放棄你尚未儲存的修改，改為顯示對方已儲存的內容。','查看對方版本')))await load(S.date);};
 $('use-mine').onclick=async()=>{if(await ask('保留我填的內容？','以你目前填寫的內容儲存。對方的舊版本仍會保留。','儲存我的版本')){S.record=S.conflict;S.postCall=S.conflictPost||S.postCall;S.conflict=null;S.phase='ready';S.req=null;S.dirty=true;await save();}};
-addEventListener('beforeunload',e=>{if(W.req||W.busy||S.dirty||S.req||S.inflight||S.importing||P.req||P.busy||peopleDirty()||weekendDirty()||plan.req||calendar.req){e.preventDefault();e.returnValue='';}});
+addEventListener('beforeunload',e=>{if(W.req||W.busy||S.dirty||S.req||S.inflight||S.importing||P.req||P.busy||peopleDirty()||weekendDirty()||plan.req||calendar.req||F.req){e.preventDefault();e.returnValue='';}});
 addEventListener('online',()=>{if(S.phase==='error'&&!S.validation)say('連線已恢復，請按「再試儲存」確認。');});
 async function checkFresh(){
  if(editTarget||assigning||W.req||W.busy||S.previewing||S.phase!=='ready'||S.dirty||S.req||S.importing||document.querySelector('dialog[open]'))return;
  const date=S.date,revision=S.record?.revision,weekRevision=S.week.revision,previousRevision=S.postCall.revision;if(!date)return;
- try{const [r,people]=await Promise.all([rpc('getRoster',date),rpc('getPeople')]);if(editTarget||assigning||W.req||W.busy||S.previewing||S.importing||S.req||S.phase!=='ready'||S.dirty||S.date!==date||S.record.revision!==revision||S.week.revision!==weekRevision||S.postCall.revision!==previousRevision)return;nameColors=people.colors||{};setupWeekChoices(people);applyNameColors();S.dates=r.dates;rebuildDates();if(peopleChanged(r)||r.record.revision!==revision||JSON.stringify(Object.keys(r.record.duties))!==JSON.stringify(baseNames)||(r.week?.revision||0)!==S.week.revision||!samePostPeople(r.postCall,S.postCall)){S.week=r.week||weekFallback(date);S.postCall=r.postCall||{revision:0,people:[]};setupWeekChoices(people);S.record=r.record;S.peopleRevision=r.peopleRevision;S.undo=[];renderFields(r.record.duties);savedStatus();say('已載入最新修改。');}S.weekend=r.weekend;S.postCall=r.postCall||S.postCall;update();}catch(e){say('暫時未能更新，畫面可能不是最新版本。請確認連線後再複製。',true);}
+ try{const r=await rpc('getRoster',date),people=r.people;if(editTarget||assigning||W.req||W.busy||S.previewing||S.importing||S.req||S.phase!=='ready'||S.dirty||S.date!==date||S.record.revision!==revision||S.week.revision!==weekRevision||S.postCall.revision!==previousRevision)return;nameColors=people.colors||{};setupWeekChoices(people);applyNameColors();S.dates=r.dates;rebuildDates();if(peopleChanged(r)||r.record.revision!==revision||JSON.stringify(Object.keys(r.record.duties))!==JSON.stringify(baseNames)||(r.week?.revision||0)!==S.week.revision||!samePostPeople(r.postCall,S.postCall)){S.week=r.week||weekFallback(date);S.postCall=r.postCall||{revision:0,people:[]};setupWeekChoices(people);S.record=r.record;S.peopleRevision=r.peopleRevision;S.undo=[];renderFields(r.record.duties);savedStatus();say('已載入最新修改。');}S.weekend=r.weekend;S.postCall=r.postCall||S.postCall;update();}catch(e){say('暫時未能更新，畫面可能不是最新版本。請確認連線後再複製。',true);}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.dirty&&S.phase==='ready')save();}else checkFresh();});
 let previewImages=[],previewFiles=[],previewIndex=0;
@@ -2495,7 +2752,7 @@ async function openShare(){
  if(S.previewing||!await flush())return;
  S.previewing=true;update();
  try{
- const [latest,people]=await Promise.all([rpc('getRoster',S.date),rpc('getPeople')]);nameColors=people.colors||{};setupWeekChoices(people);applyNameColors();
+ const latest=await rpc('getRoster',S.date),people=latest.people;nameColors=people.colors||{};setupWeekChoices(people);applyNameColors();
  if(peopleChanged(latest)||latest.record.revision!==S.record.revision||JSON.stringify(Object.keys(latest.record.duties))!==JSON.stringify(baseNames)||(latest.week?.revision||0)!==S.week.revision||!samePostPeople(latest.postCall,S.postCall)){await load(S.date);say('另一人剛修改了這份表。請核對最新內容，再按「預覽及分享」。');return;}
  S.weekend=latest.weekend;S.postCall=latest.postCall||S.postCall;$('preview-date').textContent=dutyTitle(S.date);const empty=all.filter(el=>!el.value.trim()).length;
  const coverage=coverageResult(),left=coverage?.reduce((n,x)=>n+x.remaining,0);
@@ -2538,13 +2795,17 @@ function collectAliases(){
  return aliases;
 }
 function editAliases(people){P.aliasText=new Map(Object.entries(people.aliases||{}).map(([n,list])=>[n,list.join('、')]));}
-const P={aliasText:new Map(),base:null,weekendEligible:[],names:[],colors:{},inactive:[],req:null,busy:false,conflict:false};
+const P={aliasText:new Map(),base:null,weekendEligible:[],names:[],colors:{},inactive:[],req:null,busy:false,conflict:false,from:'',renames:[],editing:''};
 function peopleDirty(){return $('people-dialog').open&&P.base&&(JSON.stringify(collectAliases())!==JSON.stringify(P.base.aliases||{})||!!$('people-name').value.trim()||JSON.stringify(P.weekendEligible)!==JSON.stringify(eligibleNames(P.base))||JSON.stringify(P.names)!==JSON.stringify(P.base.names)||JSON.stringify(P.colors)!==JSON.stringify(P.base.colors||{})||JSON.stringify(P.inactive)!==JSON.stringify(P.base.inactive||[]));}
 function peopleState(message){$('people-state').textContent=message;}
 function peopleControls(){
  const locked=P.busy||!!P.req||P.conflict||!P.base;
  $('people-name').disabled=locked;$('people-add').disabled=locked||P.names.length>=30;
- $('people-save').disabled=P.busy||P.conflict||!P.base||(!P.req&&!peopleDirty());
+ $('people-save').disabled=P.busy||P.conflict||!P.base;
+ const start=!P.from||P.from===nowDate()?'今日':monthDay(P.from);
+ $('people-save').textContent=P.req&&!P.busy?'再試儲存':(P.base&&!peopleDirty()?'套用現有名單':'儲存名單')+'（由'+start+'起）';
+ $('people-from').disabled=locked;
+ $('people-range').textContent='這天及之後已排好的日子會一併更新，之前的舊表不變。'+(P.base?.until?shortDate(P.base.until)+' 起另有一份名單，今次修改只用到前一天。':'');
  $('people-close').disabled=P.busy||!!P.req;$('people-recover').hidden=!P.req;$('people-recover').disabled=P.busy;
  $('people-reload').hidden=!P.conflict&&!!P.base;$('people-reload').disabled=P.busy;
  document.querySelectorAll('#people-list input').forEach(b=>b.disabled=locked||b.dataset.excluded==='true');
@@ -2554,19 +2815,27 @@ function peopleControls(){
 function renderPeople(){
  $('people-list').replaceChildren();$('people-count').textContent='參與 '+(P.names.length-P.inactive.length)+' 人 · 暫停 '+P.inactive.length+' 人';
  P.names.forEach((name,i)=>{
-  const li=document.createElement('li');li.className='people-row';li.dataset.inactive=String(P.inactive.includes(name));const text=document.createElement('span');text.className='member-heading';text.textContent=name;const badge=document.createElement('span');badge.className='member-status';badge.textContent=P.inactive.includes(name)?'已暫停':'參與排班';text.append(badge);li.append(text);li.style.background=PALETTE[P.colors[name]||'blue'].fill;
-  for(const [label,delta] of [['暫停',2],['移除',0],['上移',-1],['下移',1]]){
+  const li=document.createElement('li');li.className='people-row';li.dataset.inactive=String(P.inactive.includes(name));const text=document.createElement('span');text.className='member-heading';text.textContent=name;const was=P.renames.find(r=>r[1]===name);if(was)text.append(wkElement('span','member-was',(was[2]?'原名 ':'接替 ')+was[0]));const badge=document.createElement('span');badge.className='member-status';badge.textContent=P.inactive.includes(name)?'已暫停':'參與排班';text.append(badge);li.append(text);li.style.background=PALETTE[P.colors[name]||'blue'].fill;
+  for(const [label,delta] of [['改名',3],['暫停',2],['移除',0],['上移',-1],['下移',1]]){
    const b=document.createElement('button');b.type='button';const action=delta===2&&P.inactive.includes(name)?'恢復':label;b.textContent=action;b.setAttribute('aria-label',name+' '+action);b.className=delta===2?'member-toggle':delta===0?'member-remove':'';b.dataset.edge=String(Math.abs(delta)===1&&(i+delta<0||i+delta>=P.names.length));
    b.onclick=async()=>{
     if(P.busy||P.req||P.conflict)return;
+    if(delta===3){P.editing=P.editing===name?'':name;renderPeople();$('people-list').querySelector('.member-rename input')?.focus();return;}
     if(delta===2){
      if(P.inactive.includes(name))P.inactive=P.inactive.filter(n=>n!==name);
      else{if(P.names.length-P.inactive.length<=1){peopleState('最少保留一位參與排班的成員。');return;}P.inactive.push(name);}
     }else if(delta){[P.names[i],P.names[i+delta]]=[P.names[i+delta],P.names[i]];}
-    else{if(P.names.length===1||(!P.inactive.includes(name)&&P.names.length-P.inactive.length<=1)){peopleState('最少保留一位參與排班的成員。');return;}if(!await ask('從新日期名單移除 '+name+'？','如果只是暫時離隊，請取消並改按「暫停」。移除後如要加回須重新新增；舊表內的姓名和安排會保留。','移除成員'))return;P.names.splice(i,1);P.inactive=P.inactive.filter(n=>n!==name);delete P.colors[name];P.aliasText.delete(name);}
+    else{if(P.names.length===1||(!P.inactive.includes(name)&&P.names.length-P.inactive.length<=1)){peopleState('最少保留一位參與排班的成員。');return;}if(!await ask('移除 '+name+'？','如有新同事接手，請取消並改按「改名」。只是暫時離隊，請改按「暫停」。已排的工作不會刪走，儲存後會列出需要改派的日子。','移除成員'))return;P.names.splice(i,1);P.renames=P.renames.filter(r=>r[1]!==name);P.inactive=P.inactive.filter(n=>n!==name);delete P.colors[name];P.aliasText.delete(name);}
     P.inactive=P.names.filter(n=>P.inactive.includes(n));P.weekendEligible=P.names.filter(n=>P.weekendEligible.includes(n));
     peopleState('修改尚未儲存。');renderPeople();
    };li.append(b);
+  }
+  if(P.editing===name){
+   const form=wkElement('div','member-rename'),input=document.createElement('input');
+   input.maxLength=40;input.autocomplete='off';input.placeholder='輸入新姓名';input.setAttribute('aria-label',name+' 新姓名');input.oninput=()=>peopleState('');
+   form.append(input,chip('同一人，改正姓名',()=>renameMember(i,input.value,true)),chip('換另一位醫生接手',()=>renameMember(i,input.value,false)),
+    wkElement('small','','換人後，工作和 Call 交給新同事，請假不會轉過去。'));
+   li.append(form);
   }
   const color=document.createElement('select');color.className='people-color';color.setAttribute('aria-label',name+' 底色');for(const [id,p] of Object.entries(PALETTE))color.add(new Option(p.label,id));color.value=P.colors[name]||'blue';color.onchange=()=>{if(P.busy||P.req||P.conflict)return;P.colors[name]=color.value;li.style.background=PALETTE[color.value].fill;peopleState('修改尚未儲存。');peopleControls();};li.append(color);
   const label=document.createElement('label'),toggle=document.createElement('input');
@@ -2584,46 +2853,98 @@ function renderPeople(){
   li.append(alias);$('people-list').append(li);
  });peopleControls();
 }
+function nameProblem(name){
+ if(!name||name.length>40||/[\x00-\x1f\x7f]/.test(name)||/^\d+$/.test(name)||['__proto__','constructor','prototype'].includes(name))return '請輸入有效姓名，最多 40 個字。';
+ return '';
+}
+function renameMember(i,value,same){
+ if(P.busy||P.req||P.conflict)return;
+ const old=P.names[i],to=value.trim(),past=P.renames.find(r=>r[1]===old),problem=nameProblem(to);
+ if(problem){peopleState(problem);return;}
+ if(to!==old){
+  if(P.names.some((n,k)=>k!==i&&n.toLowerCase()===to.toLowerCase())){peopleState('名單已有這個姓名。');return;}
+  if(P.base.names.includes(to)&&past?.[0]!==to){peopleState('原有名單已有「'+to+'」。請先儲存其他修改，再改這個姓名。');return;}
+  if(past){if(past[0]===to)P.renames=P.renames.filter(r=>r!==past);else{past[1]=to;past[2]=past[2]&&same;}}
+  else if(P.base.names.includes(old))P.renames.push([old,to,same]);
+  P.names[i]=to;P.colors[to]=P.colors[old]||'blue';delete P.colors[old];
+  P.inactive=P.inactive.map(n=>n===old?to:n);P.weekendEligible=P.weekendEligible.map(n=>n===old?to:n);
+  // 日曆仍可能沿用原名。換人時則不保留舊同事的別名。
+  const alias=(P.aliasText.get(old)||'').split(/[,，、]/).map(t=>t.trim()).filter(Boolean);P.aliasText.delete(old);
+  if(same){
+   if(P.base.names.includes(old)&&alias.length<10&&/^[\p{L}\p{M} .’'\p{Pd}]+$/u.test(old)&&calendarName_(old)!==calendarName_(to))alias.push(old);
+   const keep=alias.filter(t=>calendarName_(t)!==calendarName_(to));if(keep.length)P.aliasText.set(to,keep.join('、'));
+  }
+ }
+ P.editing='';peopleState('修改尚未儲存。');renderPeople();
+}
+function adoptPeople(people){
+ P.base=people;editAliases(people);P.names=clone(people.names);P.weekendEligible=clone(eligibleNames(people));P.inactive=clone(people.inactive||[]);P.colors=clone(people.colors);P.renames=[];P.editing='';P.req=null;P.conflict=false;
+}
 async function loadPeople(){
  P.busy=true;peopleState('正在載入名單…');peopleControls();
- try{P.base=await rpc('getPeople');editAliases(P.base);P.names=clone(P.base.names);P.weekendEligible=clone(eligibleNames(P.base));P.inactive=clone(P.base.inactive||[]);P.colors=clone(P.base.colors||Object.fromEntries(P.names.map(n=>[n,['Raiden','Vikki','Tony','Cindy'].includes(n)?'rose':['Selina','Selena','Victor','Harry'].includes(n)?'purple':'blue'])));P.base.colors=clone(P.colors);P.req=null;P.conflict=false;peopleState('');renderPeople();}
+ try{adoptPeople(await rpc('getPeople',P.from));peopleState('');renderPeople();}
  catch(e){peopleState('暫時未能載入，請按「載入最新名單」重試。');}
  finally{P.busy=false;peopleControls();}
 }
-$('people-open').onclick=async()=>{if(!await flush())return;$('utility-dialog').close();P.base=null;P.names=[];P.colors={};P.inactive=[];P.conflict=false;$('people-name').value='';renderPeople();$('people-dialog').showModal();await loadPeople();};
+$('people-open').onclick=async()=>{if(!await flush())return;$('utility-dialog').close();P.base=null;P.names=[];P.colors={};P.inactive=[];P.renames=[];P.editing='';P.conflict=false;P.from=nowDate();$('people-from').min=$('people-from').value=P.from;$('people-name').value='';renderPeople();$('people-dialog').showModal();await loadPeople();};
 $('people-quick').onclick=()=>$('people-open').click();
+// 換日期時，兩日用同一份名單便保留草稿。名單不同則先確認，再載入那天的名單。
+$('people-from').onchange=async()=>{
+ const input=$('people-from'),next=input.value;
+ if(P.busy||P.req||P.conflict||!P.base){input.value=P.from;return;}
+ if(!validDate(next)||next<nowDate()){input.value=P.from;peopleState('請選今日或之後的日期。');return;}
+ P.busy=true;peopleState('正在核對名單…');peopleControls();let message='';
+ try{
+  const people=await rpc('getPeople',next);P.busy=false;
+  if(people.revision===P.base.revision){P.base=people;P.from=next;}
+  else if(!peopleDirty()||await ask('改用另一份名單？',shortDate(next)+' 已有另一份名單。載入後會放棄目前未儲存的修改。','載入')){P.from=next;adoptPeople(people);renderPeople();}
+ }catch(e){message='暫時未能核對名單，生效日期未有更改。';}
+ P.busy=false;input.value=P.from;peopleState(message||(peopleDirty()?'修改尚未儲存。':''));peopleControls();
+};
 $('people-name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('people-add').click();}};
 $('people-name').oninput=()=>peopleControls();
 $('people-add').onclick=()=>{
  if(P.busy||P.req||P.conflict)return;
  const name=$('people-name').value.trim();
- if(!name||name.length>40||/[\x00-\x1f\x7f]/.test(name)||/^\d+$/.test(name)||['__proto__','constructor','prototype'].includes(name)){peopleState('請輸入有效姓名，最多 40 個字。');return;}
+ const problem=nameProblem(name);if(problem){peopleState(problem);return;}
  if(P.names.some(n=>n.toLowerCase()===name.toLowerCase())){peopleState('名單已有這個姓名。');return;}
  if(P.names.length>=30){peopleState('最多可加入 30 人。');return;}
  P.names.push(name);P.colors[name]='blue';$('people-name').value='';peopleState('修改尚未儲存。');renderPeople();
 };
-$('people-save').onclick=async()=>{
+async function savePeopleDraft(){
  if(P.busy||P.conflict||!P.base)return;
+ if(!P.req&&P.from<nowDate()){peopleState('日期已變更，請重新選擇生效日期。');return;}
+ if(P.editing&&$('people-list').querySelector('.member-rename input')?.value.trim()){peopleState('請先選「同一人」或「換另一位醫生」。');return;}
  if($('people-name').value.trim()){peopleState('請先按「新增」，或清空新增姓名。');return;}
  let aliases;
  try{aliases=aliases_(collectAliases(),P.names,P.inactive);}
  catch(e){peopleState(e.message.startsWith('Duplicate')?'別名與其他姓名或別名重複。':'每人最多 10 個別名，每個限 40 字，請用文字、空格、點、撇號或連字號。');return;}
- if(!P.req)P.req={aliases,expectedRevision:P.base.revision,requestId:requestId(),names:clone(P.names),colors:clone(P.colors),inactive:clone(P.inactive),weekendEligible:clone(P.weekendEligible)};
+ if(!P.req)P.req={aliases,from:P.from,...(P.renames.length?{renames:clone(P.renames)}:{}),expectedRevision:P.base.head??P.base.revision,requestId:requestId(),names:clone(P.names),colors:clone(P.colors),inactive:clone(P.inactive),weekendEligible:clone(P.weekendEligible)};
  P.busy=true;peopleState('正在儲存名單…');peopleControls();
  try{
   const r=await rpc('savePeople',P.req);P.req=null;
   if(!r.ok){P.conflict=true;peopleState('另一人剛修改了名單。你的草稿仍在；請載入最新名單再修改。');return;}
-  P.base=r.people;editAliases(r.people);P.names=clone(r.people.names);P.weekendEligible=clone(eligibleNames(r.people));P.inactive=clone(r.people.inactive||[]);P.colors=clone(r.people.colors||P.colors);nameColors=clone(P.colors);applyNameColors();setupWeekChoices(r.people);$('people-dialog').close();say('名單及底色已儲存；舊表的姓名及安排不變。');
-  update();if(S.record.revision===0&&!S.dirty){await load(S.date);say('名單已儲存，新日期已使用最新名單。');}
+  const start=P.from===nowDate()?'今日':monthDay(P.from),{dates,kept}=r.applied;
+  adoptPeople(r.people);$('people-dialog').close();
+  if(!await load(S.date))return;
+  say('名單已儲存，由'+start+'起生效。'+(dates.length?'已更新 '+dates.length+' 天的更表。':''));
+  if(kept.length){
+   const byName=new Map();for(const {name,date} of kept)byName.set(name,[...(byName.get(name)||[]),monthDay(date)]);
+   if(await ask('有工作需要改派',[...byName].map(([n,d])=>n+'：'+d.slice(0,8).join('、')+(d.length>8?' 等 '+d.length+' 天':'')).join('\n')+'\n名單已儲存。以上同事已不在名單，但原有工作仍保留在表內。','前往 '+monthDay(kept[0].date)))await changeDate(kept[0].date);
+  }
  }catch(e){peopleState('儲存尚未確認。請保留此頁，按「再試儲存」；會用同一要求確認，不會重複新增。');}
- finally{P.busy=false;$('people-save').textContent=P.req?'再試儲存':'儲存名單';peopleControls();}
-};
-async function closePeople(){if(P.busy||P.req)return;if(peopleDirty()&&!await ask('放棄未儲存的名單修改？','值班表及已儲存名單不會改動。','放棄修改'))return;$('people-dialog').close();if(P.base){nameColors=clone(P.base.colors||{});applyNameColors();setupWeekChoices(P.base);if(S.record?.revision===0&&!S.dirty)await load(S.date);}}
-$('people-recover').onclick=async()=>{if(P.busy||!P.req)return;P.busy=true;peopleControls();
- try{const remote=await rpc('getPeople');const same=JSON.stringify(remote.aliases||{})===JSON.stringify(P.req.aliases)&&JSON.stringify(eligibleNames(remote))===JSON.stringify(P.req.weekendEligible)&&JSON.stringify(remote.names)===JSON.stringify(P.req.names)&&JSON.stringify(remote.colors||{})===JSON.stringify(P.req.colors||{})&&JSON.stringify(remote.inactive||[])===JSON.stringify(P.req.inactive||[]);
- if(remote.revision!==P.base.revision&&!same){P.req=null;P.conflict=true;peopleState('雲端名單已有修改，請載入最新名單後再修改。');}
- else{P.base=remote;P.req=null;P.conflict=false;peopleState('已核對雲端。你的草稿保留，可繼續修改或取消。');$('people-save').textContent='儲存名單';}
- }catch(e){peopleState('暫時未能核對雲端。草稿仍保留，請稍後再試。');}finally{P.busy=false;peopleControls();}};
+ finally{P.busy=false;peopleControls();}
+}
+$('people-save').onclick=savePeopleDraft;
+async function closePeople(){if(P.busy||P.req)return;if(peopleDirty()&&!await ask('放棄未儲存的名單修改？','值班表及已儲存名單不會改動。','放棄修改'))return;$('people-dialog').close();if(P.base&&(P.base.head??P.base.revision)!==S.peopleHead&&!S.dirty)await load(S.date);}
+$('people-recover').onclick=async()=>{if(P.busy||!P.req)return;P.busy=true;peopleControls();let resend=false;
+ try{const remote=await rpc('getPeople',P.req.from);const same=JSON.stringify(remote.aliases||{})===JSON.stringify(P.req.aliases)&&JSON.stringify(eligibleNames(remote))===JSON.stringify(P.req.weekendEligible)&&JSON.stringify(remote.names)===JSON.stringify(P.req.names)&&JSON.stringify(remote.colors||{})===JSON.stringify(P.req.colors||{})&&JSON.stringify(remote.inactive||[])===JSON.stringify(P.req.inactive||[]);
+ // 名單已存入但回覆中斷時，用同一要求再送一次，確保所有日子都已更新。
+ if((remote.head??remote.revision)!==(P.base.head??P.base.revision)&&same)resend=true;
+ else if((remote.head??remote.revision)!==(P.base.head??P.base.revision)){P.req=null;P.conflict=true;peopleState('雲端名單已有修改，請載入最新名單後再修改。');}
+ else{P.base=remote;P.req=null;P.conflict=false;peopleState('已核對雲端。你的草稿保留，可繼續修改或取消。');}
+ }catch(e){peopleState('暫時未能核對雲端。草稿仍保留，請稍後再試。');}finally{P.busy=false;peopleControls();}
+ if(resend)await savePeopleDraft();};
 $('people-close').onclick=closePeople;$('people-dialog').oncancel=e=>{e.preventDefault();closePeople();};
 $('people-reload').onclick=async()=>{if(P.busy||P.req)return;if(peopleDirty()&&!await ask('載入最新名單？','這會放棄尚未儲存的名單草稿。舊表不變。','載入最新'))return;await loadPeople();};
 
@@ -2788,7 +3109,7 @@ $('weekend-apply').onclick=async()=>{
 };
 
 // 日期只在本機展開。只有已核對的姓名、時段和標準工作名稱會送到伺服器。
-const calendarDialog=$('calendar-import-dialog'),calendar={busy:false,req:null,items:[],ready:[],context:null,unchecked:new Set()};
+const calendarDialog=$('calendar-import-dialog'),calendar={busy:false,req:null,items:[],ready:[],context:null,unchecked:new Set(),drops:new Map()};
 const calDay=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+86400000*n).toISOString().slice(0,10);
 const calISO=(year,month,day)=>[year,String(month).padStart(2,'0'),String(day).padStart(2,'0')].join('-');
 const calMonth=s=>'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(s.slice(0,3).toLowerCase())+1;
@@ -2928,8 +3249,7 @@ function icsLines(raw,stats={past:0}){
  return lines.join('\n');
 }
 function calendarDiff(){
- const {days,people,settings}=calendar.context;
- const members=people.names.filter(n=>!(people.inactive||[]).includes(n));
+ const {days,lists,settings}=calendar.context;
  const buckets={ready:[],review:[],protected:[],unchanged:[]},targets=new Map();
  const key=(date,name,slot)=>JSON.stringify([date,name,slot]);
  for(const item of calendar.items){
@@ -2946,6 +3266,7 @@ function calendarDiff(){
    continue;
   }
   if(item.info){buckets.unchanged.push({item,label:item.text+' · 公眾假期'});continue;}
+  const people=lists[day.peopleRevision],members=people.names.filter(n=>!(people.inactive||[]).includes(n));
   const candidates=members.filter(n=>Object.hasOwn(day.record.duties,n));
   const tokens=n=>[n,...(Object.hasOwn(people.aliases||{},n)?people.aliases[n]:[])].map(calendarName_);
   const token=calendarName_(raw);
@@ -3009,6 +3330,17 @@ function calendarDiff(){
   if(type==='ready'&&night&&day.masked.includes(name))g.warning=name+' · '+shortDate(day.nextDate)+' PM 已有人工安排。匯入後會顯示 Post call off，原工作仍會保留。';
   if(type==='ready'&&current)g.before=current;
  }
+ // 新名單沒有原來的當值同事時，逐項問清楚，不會自動取消或變成兩人當值。
+ for(const date of new Set([...targets.values()].filter(t=>t.slot==='call').map(t=>t.item.date))){
+  for(const name of days[date].record.overnightCalls||[]){
+   if(targets.has(key(date,name,'call')))continue;
+   const id=key(date,name,'drop');if(!calendar.drops.has(id))calendar.drops.set(id,{date,drop:name,choice:''});
+   const item=calendar.drops.get(id);
+   if(item.choice==='drop')buckets.ready.push({id,item,name,label:name+' · 取消 Overnight call',changes:[{name,slot:'call',value:''}]});
+   else if(item.choice==='keep')buckets.unchanged.push({item,label:name+' · 保留 Overnight call'});
+   else buckets.review.push({item,name,label:name+' · 原有 Overnight call，新名單沒有'});
+  }
+ }
  for(const group of groups.values()){
   const {name,type,item,slots,before,reason}=group;
   const period=slots.length===2?'全日':slots[0]==='call'?'':slots[0].toUpperCase();
@@ -3054,7 +3386,8 @@ function renderCalendar(opened){
      };
      options.append(b);
     }
-    if(item.cycle)option('保留原週期',{ack:true});
+    if(item.drop){option('取消 '+item.drop+' 當值',{choice:'drop'});option('保留 '+item.drop,{choice:'keep'});}
+    else if(item.cycle)option('保留原週期',{ack:true});
     else if(item.value){
      if(!name){
       line.append(wkElement('strong','cal-question',item.raw?'「'+item.raw+'」是指哪位醫生？':'請選擇醫生'));
@@ -3073,7 +3406,7 @@ function renderCalendar(opened){
  $('calendar-footer').hidden=false;calendarControls();
 }
 function resetCalendar(){
- showSkipped();calendar.req=null;calendar.items=[];calendar.ready=[];calendar.context=null;calendar.unchecked.clear();
+ showSkipped();calendar.req=null;calendar.items=[];calendar.ready=[];calendar.context=null;calendar.unchecked.clear();calendar.drops.clear();
  $('calendar-results').replaceChildren();$('calendar-footer').hidden=true;calendarControls();
 }
 async function openCalendar(){
@@ -3143,7 +3476,7 @@ $('calendar-parse').onclick=async()=>{
  resetCalendar();calendar.busy=true;calendarControls('正在核對最新安排…');
  try{
   const {items,dates}=calendarLines($('calendar-text').value);
-  calendar.context=dates.length?await rpc('getImportContext',dates):{days:{},people:{names:[]}};calendar.items=items;
+  calendar.context=dates.length?await rpc('getImportContext',dates):{days:{},lists:{}};calendar.items=items;
   $('calendar-input').open=false;calendar.busy=false;renderCalendar();$('calendar-scroll').scrollTop=0;
  }catch(err){calendar.busy=false;calendarControls(err.message||'未能核對，請再試。');}
 };
@@ -3161,7 +3494,7 @@ $('calendar-apply').onclick=async()=>{
   if([...selected.keys()].some(d=>d<nowDate())){
    calendarControls('日期已變更，請重新核對匯入項目。');return;
   }
-  calendar.req={batchId:requestId(),expectedPeopleRevision:calendar.context.people.revision,days:[...selected.values()]};
+  calendar.req={batchId:requestId(),expectedPeopleRevision:calendar.context.head,days:[...selected.values()]};
  }
  calendar.busy=true;calendarControls('正在儲存…');
  try{
@@ -3226,6 +3559,10 @@ $('notice-open').onclick=()=>{
 new ResizeObserver(([entry])=>{
  document.documentElement.style.setProperty('--strip',entry.target.offsetHeight+'px');
 }).observe($('missing-strip'));
+// 香港公眾假期，取自政府 1823 日曆（www.1823.gov.hk/common/ical/tc.json）。每年公布新一年後要補上。
+const HOLIDAYS={'2026-10-01':'國慶日','2026-10-19':'重陽節翌日','2026-12-25':'聖誕節','2026-12-26':'聖誕節假期',
+ '2027-01-01':'元旦','2027-02-06':'年初一','2027-02-08':'年初三','2027-02-09':'年初四','2027-03-26':'耶穌受難節','2027-03-27':'受難節翌日','2027-03-29':'復活節一',
+ '2027-04-05':'清明節','2027-05-01':'勞動節','2027-05-13':'佛誕','2027-06-09':'端午節','2027-07-01':'回歸紀念日','2027-09-16':'中秋節翌日','2027-10-01':'國慶日','2027-10-08':'重陽節','2027-12-25':'聖誕節','2027-12-27':'聖誕節假期'};
 const weekdays='一二三四五六日';
 let weekAnchor='',changingDay=false;
 async function goToDay(date){
@@ -3251,7 +3588,9 @@ function renderWeek(){
  if(!date)return;
  const index=(new Date(date+'T00:00:00Z').getUTCDay()+6)%7;
  const today=nowDate();
- $('date-title').replaceChildren((date===calDay(today,1)?'明日 · ':'')+monthDay(date)+'（'+weekdays[index]+'）');
+ const holiday=HOLIDAYS[date];
+ $('date-title').replaceChildren(wkElement('span',holiday?'holiday-date':'',(date===calDay(today,1)?'明日 · ':'')+monthDay(date)+'（'+weekdays[index]+'）'));
+ if(holiday)$('date-title').append(wkElement('span','holiday-name',holiday));
  if(date===today)$('date-title').prepend(wkElement('span','today-tag','今日'));
  $('setup-dialog').querySelector('h2').textContent=(date===today?'今日':monthDay(date))+' Call 及請假';
  $('today-jump').hidden=date===today;
@@ -3260,7 +3599,7 @@ function renderWeek(){
   const d=calDay(date,i-index);
   button.dataset.date=d;
   button.lastChild.textContent=Number(d.slice(-2));
-  button.classList.toggle('today',d===today);
+  button.classList.toggle('today',d===today);button.classList.toggle('holiday',!!HOLIDAYS[d]);
   if(date===d)button.setAttribute('aria-current','date');
   else button.removeAttribute('aria-current');
   const phase=weekAnchor?((Date.parse(d)-Date.parse(weekAnchor))/86400000%4+4)%4:-1;
@@ -3268,7 +3607,7 @@ function renderWeek(){
   const saved=S.dates.includes(d);
   button.firstChild.textContent=weekdays[i];
   if(d===today)button.firstChild.append(wkElement('span','today-badge','今'));
-  button.setAttribute('aria-label',[fullDate(d),d===today?'今日':'',saved?'已儲存':'',call].filter(Boolean).join('，'));
+  button.setAttribute('aria-label',[fullDate(d),d===today?'今日':'',HOLIDAYS[d]?'公眾假期 '+HOLIDAYS[d]:'',saved?'已儲存':'',call].filter(Boolean).join('，'));
  });
 }
 privateKey=__demoBackend.key;
