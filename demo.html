@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-HK"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uFM233oY4xwmxL5SnPa46WPDH5QHdLB/K8nzQvaZzM4='; style-src 'unsafe-inline'; connect-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Daily Duty 試玩版</title><style>
+<html lang="zh-HK"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xDpmCGQwnKQfN9GJO4bcsw+1FhtrnsKqdpoi25Un6Hw='; style-src 'unsafe-inline'; connect-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Daily Duty 試玩版</title><style>
 /* Daily Duty · 同一套顏色、字級和觸控尺寸供四頁使用。 */
 :root{
  color-scheme:light; font:16px/1.38 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang HK",sans-serif;
@@ -366,6 +366,14 @@ body>#edit-toast{position:fixed;bottom:calc(var(--tabs) + 6px);left:12px;right:1
 .week-strip .holiday b,.week-strip .holiday small,#date-title .holiday-date{color:#d0021b}
 .week-strip .holiday[aria-current] b{background:#d0021b;color:#fff}
 #date-title .holiday-name{display:inline-block;vertical-align:middle;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;background:#ffe5e5;color:#b00016;border-radius:6px;padding:3px 6px;margin-left:2px}
+.week-strip{height:70px}
+.week-strip [data-date]{align-content:start;padding-top:3px}
+.week-strip i{font-style:normal;font-size:12px;font-weight:700;line-height:15px;padding:0 4px;border-radius:5px;background:#5b3fd1;color:#fff}
+.week-strip i:empty{display:none}
+.week-strip b,.week-strip [aria-current] b{width:32px;line-height:32px}
+@media(max-width:374px){#date-title .holiday-name{display:none}.week-strip i,.week-strip .today-badge{padding:0 2px}}
+@media(max-height:730px){.week-strip{height:54px}.week-strip [data-date]{padding-top:1px}.week-strip small{line-height:15px}.week-strip b,.week-strip [aria-current] b{width:28px;line-height:23px;border-radius:12px}.week-strip i{line-height:13px}}
+.week-strip small{white-space:nowrap}
 #rows .duty-cell[data-fix=true] .cell-text:after{content:' ›';white-space:nowrap}
 #call-fix,#people-dialog{overscroll-behavior:contain}
 #call-fix label,.people-from label{display:block;font-weight:600;margin:12px 0 4px}
@@ -3560,9 +3568,9 @@ new ResizeObserver(([entry])=>{
  document.documentElement.style.setProperty('--strip',entry.target.offsetHeight+'px');
 }).observe($('missing-strip'));
 // 香港公眾假期，取自政府 1823 日曆（www.1823.gov.hk/common/ical/tc.json）。每年公布新一年後要補上。
-const HOLIDAYS={'2026-10-01':'國慶日','2026-10-19':'重陽節翌日','2026-12-25':'聖誕節','2026-12-26':'聖誕節假期',
- '2027-01-01':'元旦','2027-02-06':'年初一','2027-02-08':'年初三','2027-02-09':'年初四','2027-03-26':'耶穌受難節','2027-03-27':'受難節翌日','2027-03-29':'復活節一',
- '2027-04-05':'清明節','2027-05-01':'勞動節','2027-05-13':'佛誕','2027-06-09':'端午節','2027-07-01':'回歸紀念日','2027-09-16':'中秋節翌日','2027-10-01':'國慶日','2027-10-08':'重陽節','2027-12-25':'聖誕節','2027-12-27':'聖誕節假期'};
+const HOLIDAYS={'2026-10-01':'國慶日','2026-10-19':'重陽翌日','2026-12-25':'聖誕節','2026-12-26':'聖誕假期',
+ '2027-01-01':'元旦','2027-02-06':'年初一','2027-02-08':'年初三','2027-02-09':'年初四','2027-03-26':'受難節','2027-03-27':'受難翌日','2027-03-29':'復活節',
+ '2027-04-05':'清明節','2027-05-01':'勞動節','2027-05-13':'佛誕','2027-06-09':'端午節','2027-07-01':'回歸日','2027-09-16':'中秋翌日','2027-10-01':'國慶日','2027-10-08':'重陽節','2027-12-25':'聖誕節','2027-12-27':'聖誕假期'};
 const weekdays='一二三四五六日';
 let weekAnchor='',changingDay=false;
 async function goToDay(date){
@@ -3573,13 +3581,15 @@ async function goToDay(date){
 }
 const days=Array.from(weekdays,label=>{
  const button=chip('',()=>goToDay(button.dataset.date));
- button.append(wkElement('small','',label),document.createElement('b'));
+ button.append(wkElement('small','',label),document.createElement('b'),document.createElement('i'));
  $('week-next').before(button);
  return button;
 });
 $('week-prev').onclick=()=>goToDay(calDay(S.date,-7));
 $('week-next').onclick=()=>goToDay(calDay(S.date,7));
 $('today-jump').onclick=()=>goToDay(nowDate());
+// Team A 每四日一次 Call，由後端的起始日推算。0 為當日 Call。
+const callPhase=d=>weekAnchor?((Date.parse(d)-Date.parse(weekAnchor))/86400000%4+4)%4:-1;
 function renderWeek(){
  const date=S.phase==='loading'||S.loadError?S.target:S.date;
  const locked=!date||W.busy||!!W.req||S.previewing||S.importing||['error','conflict','loading'].includes(S.phase);
@@ -3592,18 +3602,19 @@ function renderWeek(){
  $('date-title').replaceChildren(wkElement('span',holiday?'holiday-date':'',(date===calDay(today,1)?'明日 · ':'')+monthDay(date)+'（'+weekdays[index]+'）'));
  if(holiday)$('date-title').append(wkElement('span','holiday-name',holiday));
  if(date===today)$('date-title').prepend(wkElement('span','today-tag','今日'));
+ $('full-date').textContent=[fullDate(date),holiday&&'公眾假期 '+holiday,callPhase(date)===0&&'Team A Call day'].filter(Boolean).join(' · ');
  $('setup-dialog').querySelector('h2').textContent=(date===today?'今日':monthDay(date))+' Call 及請假';
  $('today-jump').hidden=date===today;
  if(Number.isInteger(S.weekend?.phase)&&S.date===date)weekAnchor=calDay(date,-S.weekend.phase);
  days.forEach((button,i)=>{
   const d=calDay(date,i-index);
   button.dataset.date=d;
-  button.lastChild.textContent=Number(d.slice(-2));
+  button.children[1].textContent=Number(d.slice(-2));
   button.classList.toggle('today',d===today);button.classList.toggle('holiday',!!HOLIDAYS[d]);
   if(date===d)button.setAttribute('aria-current','date');
   else button.removeAttribute('aria-current');
-  const phase=weekAnchor?((Date.parse(d)-Date.parse(weekAnchor))/86400000%4+4)%4:-1;
-  const call=i<5?'':phase===0?'Team A Call':phase===1?'Post-call 週末':'';
+  const phase=callPhase(d),call=phase===0?'Team A Call':i>=5&&phase===1?'Post-call 週末':'';
+  button.lastChild.textContent=phase===0?'Call':'';
   const saved=S.dates.includes(d);
   button.firstChild.textContent=weekdays[i];
   if(d===today)button.firstChild.append(wkElement('span','today-badge','今'));
